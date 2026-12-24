@@ -1,0 +1,2957 @@
+# Notas del listado de Champion Boxing. L nombre, C comentario, B cabecera, D datos, F ancho de fila.
+B 0x4000 ===== CABECERA DEL CARTUCHO =====
+D 0x4000 0x4004 cabecera "AB" y la direccion de INIT, 0x4010
+F 0x4000 2,w1
+D 0x4004 0x4010 cabecera_vacia STATEMENT, DEVICE, TEXT y reserva: a cero
+B 0x4010 ===== ARRANQUE =====
+B 0x4010 Se vuelve aqui al acabar un combate y al soltar STOP fuera de el: es a la vez el INIT y la vuelta a la presentacion.
+L 0x4010 init INIT: pone la segunda mitad en 0x8000, engancha la interrupcion y borra la memoria
+C 0x4011 el puerto del VDP, segun la BIOS
+C 0x4014 el de los registros
+C 0x4016 la copia del registro 1
+C 0x4019 cierra la interrupcion de cuadro
+C 0x401E el valor
+C 0x4020 en el registro 1
+C 0x4024 en que ranura esta cada pagina
+C 0x4027 la de la pagina 1, la del cartucho
+C 0x4029 a los dos bits de abajo
+C 0x402B la pagina 2
+C 0x402D la segunda mitad del cartucho, a la vista. Solo sirve en una ranura sin expandir: no mira EXPTBL
+C 0x4030 la pila, justo debajo de las marcas de 0xE200
+C 0x4035 un "jp"
+C 0x4037 H.KEYI: por ahi pasa la BIOS en cada interrupcion
+C 0x403A la rutina de cada cuadro
+C 0x4040 1025 bytes a cero: variables, copia de sprites, marcas y ajustes del nivel
+C 0x404B se copia el cero de delante
+C 0x404F 0: que el motor calle las voces
+C 0x4052 el motor de sonido
+C 0x4055 valores de salida de un combate
+C 0x4058 la pantalla, apagada mientras se prepara
+C 0x405E ocho registros
+C 0x4060 desde el 0
+L 0x4065 pone_registro
+C 0x4066 el valor
+C 0x406F salta los ocho valores
+D 0x4071 0x4079 registros_vdp SCREEN 2: nombres en 0x3800, sprites de 16x16 en 0x3B00 con dibujos en 0x1800, borde negro
+F 0x4071 8
+L 0x4079 a_la_presentacion
+C 0x4079 diez vueltas de espera
+C 0x407E IY = las marcas: el bit 0 de cada byte dice "esta rutina, no"
+C 0x4082 los dibujos de los sprites, una sola vez
+C 0x4085 la presentacion y la demostracion, hasta que alguien pulse 1 o 2
+B 0x4088 ===== EMPIEZA UN COMBATE =====
+C 0x4089 el puerto del VDP, segun la BIOS
+C 0x408C el de los registros
+C 0x408E la copia del registro 1
+C 0x4091 cierra la interrupcion de cuadro
+C 0x4096 el valor
+C 0x4098 en el registro 1
+C 0x409C los modos: 0 dos jugadores, 1 jugando, 2 descanso, 3 se acabo, 5 primer descanso, 6 menu, 7 pausa
+C 0x409F bit 0: dos jugadores
+C 0x40A1 uno: que el programa lleve al boxeador de la derecha
+C 0x40A7 dos: que no lo lleve
+L 0x40AB prepara_combate
+C 0x40AB las letras y el decorado
+C 0x40AE la pantalla, en blanco
+C 0x40B1 los modos: 0 dos jugadores, 1 jugando, 2 descanso, 3 se acabo, 5 primer descanso, 6 menu, 7 pausa
+C 0x40B6 un jugador: a elegir nivel
+C 0x40B8 a dos se juega con las cifras del nivel 4...
+C 0x40BA el nivel
+C 0x40BD (los 26 bytes)
+C 0x40C0 ...menos lo que duran los golpes: 32 cuadros los de los dos
+C 0x40C2 lo que dura un golpe del 1
+C 0x40C5 lo que dura un golpe del 2
+L 0x40CA uno_solo
+C 0x40CA SELECT LEVEL
+L 0x40CD pinta_combate
+C 0x40CD el ring, de nuevo: el menu lo habia pisado
+C 0x40D0 marcador, ring y suelo
+C 0x40D3 el nivel sobrevive a la vuelta a los valores de salida
+C 0x40D9 el nivel
+C 0x40DC los modos
+C 0x40E1 a dos jugadores no hay nivel que ensenar
+C 0x40E3 encima del "2UP"...
+C 0x40E6 ..."CPU"
+C 0x40EF debajo de "LEVEL"
+C 0x40F2 el nivel
+L 0x40F8 suena_la_campana
+C 0x40F8 hay combate
+C 0x40FC los modos
+C 0x40FF bit 1: jugando
+C 0x4101 bit 2: se empieza por un descanso, el de antes del primer asalto
+C 0x4103 bit 5: que no se ensenen los puntos de un asalto que no ha habido
+C 0x4105 la musica de antes del combate
+C 0x4107 el sonido pedido
+C 0x410B el puerto del VDP, segun la BIOS
+C 0x410E el de los registros
+C 0x4110 la copia del registro 1
+C 0x4113 abre la interrupcion de cuadro
+C 0x4118 el valor
+C 0x411A en el registro 1
+B 0x411F ===== EL BUCLE DEL COMBATE: UNA VUELTA POR CUADRO =====
+B 0x411F Con la interrupcion del VDP cerrada corren las reglas; luego se abre y se espera (halt). Lo que pinta lo hace la interrupcion (0x41F3).
+L 0x411F bucle_combate
+C 0x4120 el puerto del VDP, segun la BIOS
+C 0x4123 el de los registros
+C 0x4125 la copia del registro 1
+C 0x4128 cierra la interrupcion de cuadro
+C 0x412D el valor
+C 0x412F en el registro 1
+C 0x4133 los modos
+C 0x4136 en pausa no se mueve nada
+C 0x413B que rutinas tocan ahora
+C 0x413E teclado y mandos
+C 0x4141 lo que "pulsa" el rival
+C 0x4144 golpes nuevos y cambio de golpe
+C 0x4147 el dibujo del boxeador 1
+C 0x414A el del 2
+C 0x414D andar
+C 0x4150 si un golpe llega
+C 0x4153 los guantes
+C 0x4156 caidas y cuenta
+C 0x4159 el motor de sonido
+L 0x415C abre_y_espera
+C 0x415D el puerto del VDP, segun la BIOS
+C 0x4160 el de los registros
+C 0x4162 la copia del registro 1
+C 0x4165 abre la interrupcion de cuadro
+C 0x416A el valor
+C 0x416C en el registro 1
+C 0x4171 hasta la interrupcion
+L 0x4174 valores_de_salida Copia los 110 bytes de 0x4185 a 0xE005
+C 0x4177 los cuadros del segundo
+D 0x4180 0x4185 relleno
+B 0x4185 Los 110 valores de salida de 0xE005 a 0xE072. En los huecos que se escriben antes de leerse (0xE007-0xE00A, 0xE011-0xE020, 0xE043-0xE058) hay restos
+B 0x4185 de otra cosa: a trozos se leen como instrucciones (inc hl / inc de / dec b / jp nz...), lo que hubiera en la memoria donde se monto.
+D 0x4185 0x41F3 salida_del_combate reloj 48 y 90; energia 0x7F los dos; boxeadores en 0x14 y 0x62; descanso 8; aguante 12; publico cada 10 cuadros
+F 0x4185 2,4,4,2,8,8,2,w2,16
+B 0x41F3 ===== LA RUTINA DE CADA CUADRO =====
+B 0x41F3 Tira la vuelta a la BIOS y acaba sacando ella los registros: la BIOS no llega a leer el teclado por su cuenta. Todo lo que se pinta jugando sale de aqui.
+L 0x41F3 cada_cuadro
+C 0x41F3 no se vuelve a la BIOS
+C 0x41F4 quita el aviso del VDP
+C 0x41F8 el puerto del VDP, segun la BIOS
+C 0x41FB el de los registros
+C 0x41FD la copia del registro 1
+C 0x4200 cierra la interrupcion de cuadro
+C 0x4205 el valor
+C 0x4207 en el registro 1
+C 0x420B la tecla STOP
+C 0x420E los modos
+C 0x4211 bit 6: estamos en el menu de niveles, que pinta por su cuenta
+C 0x4215 los modos
+C 0x421A bit 7: pausa
+C 0x421F el parpadeo de PAUSE
+C 0x4222 cuenta para que PAUSE parpadee
+C 0x4223 16 cuadros si y 16 no
+C 0x4225 "PAUSE"
+C 0x422A cinco casillas de lona
+L 0x422D rotulo_de_pausa
+C 0x422D fila 16, columna 13
+L 0x4239 pinta_el_cuadro
+C 0x4239 el reloj
+C 0x423C los boxeadores
+C 0x423F los sprites
+C 0x4242 el arbitro contando y el caido
+C 0x4245 el publico
+C 0x4248 los puntos del asalto
+C 0x424B el tiempo
+C 0x424E el nombre del golpe
+C 0x4251 las barras de energia
+C 0x4254 y sus casillas
+C 0x4257 los puntos
+C 0x425A el asalto
+C 0x425D la cuenta de diez
+C 0x4260 el final del combate
+C 0x4263 los modos
+C 0x4268 si se juega...
+C 0x426A ...una vez por segundo se tapa donde sale PAUSE
+C 0x426D los cuadros del segundo
+L 0x4274 cuadro_hecho
+C 0x4276 aviso de cuadro; nadie lo mira
+C 0x4279 lo que guardo la BIOS, en su orden
+C 0x4286 sin ei: la abre el bucle
+L 0x4288 tecla_stop Al soltar STOP, sola: en un combate, pausa; fuera, vuelta a empezar
+C 0x4288 fila 7 del teclado
+C 0x428D pulsada = 1
+C 0x428E la fila de STOP en el cuadro anterior
+C 0x4291 lo que habia el cuadro anterior
+C 0x4295 era STOP y nada mas de su fila
+C 0x429A y ahora no hay ninguna
+C 0x429D los modos
+C 0x42A0 pausa si o no
+C 0x42A2 los modos
+C 0x42A5 no se esta jugando:
+C 0x42A7 desde INIT; la pila se rehace alli
+C 0x42AE al entrar en pausa, silencio
+C 0x42B0 el sonido pedido
+L 0x42B6 stop_no
+B 0x42B7 ===== LA PRESENTACION Y LA DEMOSTRACION =====
+L 0x42B7 presentacion El mismo bucle del combate, con unas teclas al azar para el boxeador 1. Vuelve con un 1 o un 2
+C 0x42B8 el puerto del VDP, segun la BIOS
+C 0x42BB el de los registros
+C 0x42BD la copia del registro 1
+C 0x42C0 cierra la interrupcion de cuadro
+C 0x42C5 el valor
+C 0x42C7 en el registro 1
+C 0x42CB que toca y si se ha pulsado algo
+C 0x42CF las teclas inventadas del 1
+C 0x42EB el puerto del VDP, segun la BIOS
+C 0x42EE el de los registros
+C 0x42F0 la copia del registro 1
+C 0x42F3 abre la interrupcion de cuadro
+C 0x42F8 el valor
+C 0x42FA en el registro 1
+C 0x4300 otra vuelta
+L 0x4302 teclas_de_mentira La demostracion: el boxeador 1 pulsa al azar, cada tecla por su cuenta
+C 0x4302 toca los mandos?
+C 0x4307 esta dando o le han dado
+C 0x430C los mandos del 1
+C 0x430F nada pulsado
+C 0x4314 8 de 256: abajo
+L 0x431C mentira_arriba
+C 0x431F 8 de 256: arriba, y entonces abajo no
+L 0x4327 mentira_derecha
+C 0x432A 20 de 256: a la derecha
+L 0x4330 mentira_golpe
+C 0x4333 8 de 256: golpe
+L 0x4339 mentira_cambio
+C 0x433C 8 de 256: cambio de golpe
+B 0x4342 ===== QUE RUTINAS TOCAN EN CADA MOMENTO =====
+B 0x4342 Cada rutina tiene en 0xE200-0xE219 un byte: con el bit 0 puesto, no hace nada. Aqui se ponen y se quitan segun se pelee, se descanse o haya uno en el suelo.
+L 0x4342 reparte
+C 0x4342 los modos
+C 0x4346 si: los mandos
+C 0x434A el publico, cuando le toque
+C 0x434D bit 0: hay combate
+C 0x4353 a quien no se le leen las teclas
+C 0x4356 los sonidos de los golpes
+C 0x4359 si: la postura del 1
+C 0x435D si: la postura del 2
+C 0x4361 no: los puntos del asalto
+C 0x4365 no: la cuenta
+C 0x4369 no: pintar al caido
+C 0x436D no: el numero de la cuenta
+C 0x4371 si: lanzar golpes
+C 0x4375 si: andar
+C 0x4379 si: mirar si dan
+C 0x437D si: los guantes
+C 0x4381 si: el reloj
+C 0x4385 si: pintar el tiempo
+C 0x4389 si: pintar el nombre del golpe
+C 0x438D si: pintar los puntos
+C 0x4391 si: pintar el asalto
+C 0x4395 si: las casillas de las barras
+C 0x4399 si: las barras
+C 0x439D si: pintar los boxeadores
+C 0x43A1 si: subir los sprites
+C 0x43A5 si es descanso
+C 0x43A8 si hay alguien en el suelo
+C 0x43AB si se han acabado los ocho asaltos
+C 0x43AE tres caidas en un asalto
+C 0x43B1 fuera de combate
+L 0x43B4 reparte_final
+C 0x43B4 si se ha acabado
+C 0x43B7 la campana
+L 0x43BB toca_publico
+C 0x43BB cada tantos cuadros
+C 0x43C0 que se mueva
+L 0x43C5 quien_no_manda Quien esta dando un golpe o lo acaba de recibir no puede moverse ni cubrirse
+B 0x43CB Falta una instruccion: antes del cpl tendria que leer 0xE036, como hace 0x4423 con el boxeador 2. Aqui A vale siempre 0, asi que la distancia no cuenta: al
+B 0x43CB boxeador 1 solo lo clava la segunda mitad de un STRAIGHT, y a cualquier distancia; un JAB o un UPPER, nunca.
+L 0x43CB bloquea_1
+C 0x43CB esta dando
+C 0x43D1 le han dado
+C 0x43D7 A = 0xFF: siempre "a tiro"
+C 0x43DA no se cumple nunca
+C 0x43DC siempre 1
+C 0x43DE no se cumple nunca
+C 0x43E0 que golpe tiene el 2
+C 0x43E3 solo el STRAIGHT
+L 0x43E7 bloquea_1_golpe
+C 0x43E7 lo que le queda al golpe del 2
+C 0x43EA el otro no esta dando
+C 0x43ED que golpe tiene el 2
+C 0x43F1 UPPER o STRAIGHT
+C 0x43F3 lo que dura un golpe del 2
+C 0x43F6 JAB: desde el cuadro 12
+C 0x43F9 lo que le queda al golpe del 2
+C 0x43FC aun no
+L 0x4401 bloquea_1_largo
+C 0x4401 lo que dura un golpe del 2
+C 0x4405 pasada la mitad
+C 0x4407 lo que le queda al golpe del 2
+L 0x440D manda_1
+C 0x440D quita: el 1 no manda
+L 0x4412 no_manda_1
+C 0x4412 el 1 no manda
+L 0x4417 bloquea_2 Lo mismo para el 2, y aqui si se mira la distancia
+C 0x4417 lo que le queda al golpe del 2
+C 0x441A esta dando
+C 0x441D el 2, tocado
+C 0x4420 le han dado
+C 0x4423 las distancias
+C 0x4426 1 = a tiro
+C 0x4429 lejos: que haga lo que quiera
+C 0x442B a media distancia...
+C 0x442F que golpe tiene el 1
+C 0x4432 ...solo llega el STRAIGHT
+L 0x4436 bloquea_2_golpe
+C 0x4436 lo que le queda al golpe del 1
+C 0x4439 el otro no esta dando
+C 0x443C que golpe tiene el 1
+C 0x4440 UPPER o STRAIGHT
+C 0x4442 lo que dura un golpe del 1
+C 0x4445 JAB: desde el cuadro 12
+C 0x4448 lo que le queda al golpe del 1
+C 0x444B aun no
+L 0x4450 bloquea_2_largo
+C 0x4450 lo que dura un golpe del 1
+C 0x4453 pasada la mitad
+C 0x4456 lo que le queda al golpe del 1
+L 0x445C manda_2
+C 0x445C quita: el 2 no manda
+L 0x4461 no_manda_2
+C 0x4461 el 2 no manda
+L 0x4466 si_hay_caido
+C 0x4466 el estado del 1: bit 0 en el suelo, 1 fuera de combate, 7 guardia alta
+C 0x4469 el estado del 2
+C 0x446D bit 0: en el suelo
+C 0x4470 la cuenta
+C 0x4473 al decir uno...
+C 0x4477 los cuadros del segundo
+C 0x447A ...justo al empezar el segundo
+C 0x447E el sonido pedido
+C 0x4481 el "uno" suena distinto
+L 0x4483 para_el_combate
+C 0x4483 no: los mandos
+C 0x4487 lo que le queda al golpe del 2
+C 0x448A lo que le queda al golpe del 1
+C 0x448D si queda un golpe por terminar, que termine
+C 0x448F no: lanzar golpes
+C 0x4493 no: pintar el nombre del golpe
+C 0x4497 no: mirar si dan
+C 0x449B no: la postura del 1
+C 0x449F no: la postura del 2
+C 0x44A3 no: pintar los boxeadores
+C 0x44A7 si: la cuenta
+C 0x44AB si: pintar al caido
+C 0x44AF si: el numero de la cuenta
+B 0x44B4 ===== EL DESCANSO: OCHO SEGUNDOS DEL JUEGO =====
+L 0x44B4 si_es_descanso
+C 0x44B4 bit 2: descanso
+C 0x44B9 no: los mandos
+C 0x44BD no: pintar el asalto
+C 0x44C1 no: mirar si dan
+C 0x44C5 no: la cuenta
+C 0x44C9 no: el numero de la cuenta
+C 0x44CD el asalto
+C 0x44D0 en el descanso de antes del primer asalto no hay puntos que ensenar
+C 0x44D4 si: los puntos del asalto
+L 0x44D8 descanso_empieza
+C 0x44D8 los segundos de descanso
+C 0x44DB el primer segundo,
+C 0x44DF los cuadros del segundo
+C 0x44E2 en su ultimo cuadro:
+C 0x44E6 la lona limpia
+C 0x44E9 los dibujos de pie
+C 0x44EC el publico se calma: cada 16 cuadros
+C 0x44EE cada cuanto se mueve el publico
+C 0x44F1 la cuenta, a uno
+C 0x44F3 la cuenta
+C 0x44F6 nadie en el suelo
+C 0x44FB el estado del 2
+C 0x4500 x del 1
+C 0x4503 el 1 no puede quedarse mas alla de las cuerdas
+C 0x4508 x del 1
+L 0x450C arbitro_descanso
+C 0x450C los segundos de descanso
+C 0x4510 en el primer segundo no hay arbitro
+C 0x4516 en los dos ultimos, otras posturas
+C 0x4518 el contador de cuadros
+C 0x451B cada 16 cuadros...
+C 0x451D ...los brazos arriba, con la boca cerrada
+C 0x4522 ...o abierta
+L 0x4525 pinta_arbitro
+C 0x4525 fila 8, columna 13
+C 0x4528 ocho filas de cinco
+L 0x4530 descanso_2
+C 0x4535 los cuadros del segundo
+C 0x4538 a mitad del penultimo segundo
+C 0x453F baja los brazos
+L 0x454A descanso_2_fin
+C 0x454F los cuadros del segundo
+C 0x4552 al acabar ese segundo
+C 0x4559 los vuelve a levantar
+L 0x4564 descanso_1
+C 0x4569 los cuadros del segundo
+C 0x456C acaba el descanso:
+C 0x4573 se va el arbitro
+C 0x457D las caidas se cuentan por asalto
+C 0x4580 las caidas del 2
+L 0x4583 anda_el_descanso
+C 0x4583 los segundos de descanso
+C 0x4586 los dos primeros segundos
+C 0x458A el 1, a su rincon: izquierda
+C 0x458C los mandos del 1
+C 0x458F el 2, al suyo: derecha
+C 0x4591 los del 2
+L 0x4596 calienta
+C 0x4596 para calentar
+C 0x4599 cada 40 cuadros
+C 0x459E para calentar
+C 0x45A1 una tecla al azar para el 1
+C 0x45A4 los mandos del 1
+C 0x45A7 y otra para el 2
+C 0x45AA los del 2
+L 0x45AD campana_descanso
+C 0x45AD los segundos de descanso
+C 0x45B6 un segundo y pico antes de empezar
+C 0x45B8 los cuadros del segundo
+C 0x45BB suena
+C 0x45BF los segundos de descanso
+L 0x45C2 campana_1
+C 0x45C6 los cuadros del segundo
+L 0x45CC campana_vibra
+C 0x45CC el contador de cuadros
+C 0x45CF ocho cuadros con cada dibujo
+L 0x45D5 campana_quieta
+L 0x45DA campanada
+C 0x45DA el sonido pedido
+C 0x45DD la campana, por el altavoz
+C 0x45DF el mazo, en la campana
+L 0x45E4 campana_a
+L 0x45E9 campana_b
+L 0x45EC pinta_campana
+C 0x45EC fila 20, columna 13
+L 0x45F5 campana_del_final Los tres ultimos segundos del asalto
+C 0x45F5 los segundos
+C 0x45F8 menos de tres
+C 0x45FB no: el numero de la cuenta
+C 0x45FF en el segundo 2, quieta
+C 0x4606 los cuadros del segundo
+C 0x4609 en el 1: el golpe
+C 0x460D y luego vibra
+L 0x4612 tecla_de_calentar Arriba (80 de 256), abajo (80) o golpe (96)
+L 0x4623 calentar_hecho
+B 0x4625 ===== COMO SE ACABA UN COMBATE =====
+B 0x4625 Tres maneras. En 0xE219 queda quien gana: bit 1, el boxeador 1; bit 2, el 2; bit 3, empate; bit 4, los dos fuera de combate.
+L 0x4625 a_los_puntos Acabado el octavo asalto, gana quien tenga mas puntos
+C 0x4625 bit 3: ya van ocho asaltos
+C 0x462A sigue el combate?
+C 0x462F quita: sigue el combate
+C 0x4633 se acaba de decidir
+C 0x4637 el marcador, en 8
+C 0x4639 el asalto
+C 0x463C los puntos del 1
+C 0x463F los puntos del 2
+C 0x4642 los del 1 contra los del 2
+L 0x4647 gana_el_1
+C 0x4647 gana el 1
+L 0x464C gana_el_2
+C 0x464C gana el 2
+L 0x4651 empate
+C 0x4651 empate
+L 0x4656 tres_caidas Tres caidas en el mismo asalto: gana el otro
+C 0x4656 sigue el combate?
+C 0x465B la cuenta
+C 0x465E en el "dos" de la cuenta
+C 0x4661 las caidas del 1 en el asalto
+C 0x4664 el 1 se ha caido tres veces
+C 0x4668 las caidas del 2
+C 0x466B el 2, tres veces
+C 0x466E quita: sigue el combate
+C 0x4672 se acaba de decidir
+C 0x4676 gana el 1
+L 0x467B pierde_el_1
+C 0x467B quita: sigue el combate
+C 0x467F se acaba de decidir
+C 0x4683 gana el 2
+L 0x4688 fuera_de_combate Uno ha oido el diez
+C 0x4688 sigue el combate?
+C 0x468D el estado del 1: bit 0 en el suelo, 1 fuera de combate, 7 guardia alta
+C 0x4691 el estado del 2
+C 0x4696 bit 1: no se ha levantado
+C 0x4699 quita: sigue el combate
+C 0x469D se acaba de decidir
+C 0x46A1 el estado del 1: bit 0 en el suelo, 1 fuera de combate, 7 guardia alta
+C 0x46A5 el estado del 2
+C 0x46A8 los dos?
+C 0x46AD ha sido el 1
+B 0x46B3 Aqui no se llega: los dos no pueden caer a la vez. En un cuadro, el golpe del 1 (0x68C6) anula el del 2 antes de que se mire (0x6A29).
+L 0x46B3 los_dos_fuera
+C 0x46B3 fuera los dos
+L 0x46B8 si_se_ha_acabado
+C 0x46B8 sigue el combate?
+C 0x46BD si se acabo a los puntos, aun hay que ensenar los del asalto
+C 0x46C1 si: los puntos del asalto
+C 0x46C7 no: los puntos del asalto
+L 0x46CB todo_parado
+C 0x46CB no: los mandos
+C 0x46CF no: la postura del 1
+C 0x46D3 no: la postura del 2
+C 0x46D7 no: la cuenta
+C 0x46DB no: pintar al caido
+C 0x46DF no: el numero de la cuenta
+C 0x46E3 no: lanzar golpes
+C 0x46E7 no: andar
+C 0x46EB no: mirar si dan
+C 0x46EF no: los guantes
+C 0x46F3 no: pintar el tiempo
+C 0x46F7 no: pintar el nombre del golpe
+C 0x46FB no: pintar los puntos
+C 0x46FF no: pintar el asalto
+C 0x4703 no: las casillas de las barras
+C 0x4707 no: las barras
+C 0x470B no: pintar los boxeadores
+C 0x470F no: subir los sprites
+B 0x4714 ===== EL GUION DE LA PRESENTACION =====
+B 0x4714 El reloj del combate hace de guion: de 90 a 80, el titulo; de 79 para abajo, un combate de muestra con el rival del nivel 5.
+L 0x4714 guion_presentacion Con acarreo a la vuelta, alguien ha pulsado 1 o 2
+C 0x4714 los modos
+C 0x4718 si: los mandos
+C 0x471F nadie ha pulsado
+L 0x4723 guion_titulo
+C 0x4723 los segundos
+C 0x4726 segundo 90,
+C 0x472A los cuadros del segundo
+C 0x472D primer cuadro:
+C 0x4731 letras
+C 0x4734 pantalla en blanco
+C 0x4737 el titulo
+C 0x473A valores de salida
+C 0x473D el rival, el del nivel 5
+C 0x473F el nivel
+C 0x4745 pero en la demostracion los UPPER y los STRAIGHT quitan 12 en vez de 5, 7 o 9, para que haya caidas pronto
+C 0x4747 energia que quita el UPPER del 2
+C 0x474A energia que quita el STRAIGHT del 2
+C 0x474D aguante que quita el UPPER del 2
+C 0x4750 aguante que quita el STRAIGHT del 2
+C 0x4753 energia que quita el UPPER del 1
+C 0x4756 energia que quita el STRAIGHT del 1
+C 0x4759 aguante que quita el UPPER del 1
+C 0x475C aguante que quita el STRAIGHT del 1
+L 0x4761 guion_tiempo
+C 0x4761 los segundos
+C 0x4764 de 79 para abajo se pelea
+L 0x4769 solo_titulo
+C 0x4769 no: los mandos
+C 0x476D no: la postura del 1
+C 0x4771 no: la postura del 2
+C 0x4775 no: los puntos del asalto
+C 0x4779 no: la cuenta
+C 0x477D no: pintar al caido
+C 0x4781 no: el numero de la cuenta
+C 0x4785 no: lanzar golpes
+C 0x4789 no: andar
+C 0x478D no: mirar si dan
+C 0x4791 no: los guantes
+C 0x4795 si: el reloj
+C 0x4799 no: pintar el tiempo
+C 0x479D no: pintar el nombre del golpe
+C 0x47A1 no: pintar los puntos
+C 0x47A5 no: pintar el asalto
+C 0x47A9 no: las casillas de las barras
+C 0x47AD no: las barras
+C 0x47B1 no: pintar los boxeadores
+C 0x47B5 no: subir los sprites
+C 0x47B9 no: el publico
+C 0x47BD los cuadros del segundo
+C 0x47C0 dos veces por segundo del juego
+L 0x47C8 cambia_colores
+C 0x47C8 un color al azar
+C 0x47CB los de CHAMPION, 26 caracteres del tercio de arriba
+C 0x47D4 otro
+C 0x47D7 los de BOXING
+L 0x47E0 sigue_guion
+L 0x47E2 guion_combate
+C 0x47E2 los segundos
+C 0x47E5 segundo 79,
+C 0x47E9 los cuadros del segundo
+C 0x47EC primer cuadro:
+C 0x47F3 el ring
+C 0x47F6 y el decorado
+C 0x47FC si: el publico
+L 0x4800 guion_caido
+C 0x4800 la cuenta
+C 0x4803 si uno se ha caido, al llegar a tres
+C 0x4807 otra vez al titulo
+C 0x4809 los segundos
+C 0x480C un cuadro antes del primero
+C 0x480E los cuadros del segundo
+L 0x4814 pelea_de_muestra
+C 0x481A si: los mandos
+C 0x481E si: la postura del 1
+C 0x4822 si: la postura del 2
+C 0x4826 no: los puntos del asalto
+C 0x482A no: la cuenta
+C 0x482E no: pintar al caido
+C 0x4832 no: el numero de la cuenta
+C 0x4836 si: lanzar golpes
+C 0x483A si: andar
+C 0x483E si: mirar si dan
+C 0x4842 si: los guantes
+C 0x4846 si: el reloj
+C 0x484A si: pintar el tiempo
+C 0x484E si: pintar el nombre del golpe
+C 0x4852 si: pintar los puntos
+C 0x4856 si: pintar el asalto
+C 0x485A si: las casillas de las barras
+C 0x485E si: las barras
+C 0x4862 si: pintar los boxeadores
+C 0x4866 si: subir los sprites
+C 0x486A la campana
+L 0x4875 mira_1_y_2 Con NC, alguien ha elegido: bit 0 de 0xE000, dos jugadores
+C 0x4875 los modos
+C 0x4878 fila 0 del teclado
+C 0x487D el 1
+C 0x4881 el 2
+C 0x4885 un boton del mando 1: un jugador
+C 0x488E un boton del mando 2: dos
+C 0x4897 nadie
+L 0x4899 un_jugador
+L 0x489D dos_jugadores
+L 0x489F elegido
+L 0x48A1 color_al_azar A = un color distinto del transparente, en la mitad alta. Con el 14 sale 0, y entonces 11
+C 0x48A4 el color de la tinta; el 15 da el 1, negro sobre negro
+B 0x48AD ===== QUE SUENA =====
+B 0x48AD Cada caso escribe su numero en 0xE302 y el ultimo gana. Los golpes suenan al empezar el JAB y a la mitad de los otros dos.
+L 0x48AD sonidos_del_combate
+C 0x48AD el sonido pedido
+C 0x48B0 lo que dura un golpe del 1
+C 0x48B3 el segundo cuadro del golpe del 1
+C 0x48B5 lo que le queda al golpe del 1
+C 0x48BB que golpe tiene el 1
+C 0x48BF y es un JAB
+L 0x48C5 golpe_largo_1
+C 0x48C5 lo que dura un golpe del 1
+C 0x48CB lo que le queda al golpe del 1
+C 0x48CE a la mitad
+C 0x48D1 que golpe tiene el 1
+C 0x48D4 el JAB ya ha sonado
+C 0x48D8 UPPER
+C 0x48DC STRAIGHT
+L 0x48DE golpe_corto_2
+C 0x48DE lo que dura un golpe del 2
+C 0x48E1 el segundo cuadro del golpe del 2
+C 0x48E3 lo que le queda al golpe del 2
+C 0x48E9 que golpe tiene el 2
+C 0x48EF JAB
+L 0x48F3 golpe_largo_2
+C 0x48F3 lo que dura un golpe del 2
+C 0x48F9 lo que le queda al golpe del 2
+C 0x48FC a la mitad
+C 0x48FF que golpe tiene el 2
+C 0x4906 UPPER
+C 0x490A STRAIGHT
+L 0x490C suena_tocado
+C 0x490C el 1, tocado
+C 0x490F a los 15 cuadros de encajar
+C 0x4913 le han dado al 1
+L 0x4915 suena_tocado_2
+C 0x4915 el 2, tocado
+C 0x491C le han dado al 2
+L 0x491E suena_caida
+C 0x491E solo con uno en el suelo
+C 0x4924 la cuenta
+C 0x492B los cuadros del segundo
+C 0x4932 el publico, al acabar el "uno"
+L 0x4934 suena_segundo
+C 0x4934 toca la cuenta?
+C 0x493A los cuadros del segundo
+C 0x4941 un golpe por cada numero de la cuenta
+L 0x4943 sonidos_hechos
+B 0x4944 ===== PINTAR LOS BOXEADORES =====
+B 0x4944 Cada uno son 8 filas de 4 casillas. Se pinta uno en cada cuadro, por turno: primero se borra donde estaba y luego se pone donde esta.
+L 0x4944 pinta_boxeadores
+C 0x4944 toca pintar los boxeadores?
+C 0x4949 el contador de cuadros
+C 0x494C en los cuadros pares, el 1
+L 0x4952 pinta_el_1
+C 0x4952 se le estan cambiando los dibujos: que no se vea a medias
+C 0x4957 el 1 no hace falta borrarlo?
+C 0x495B quita: el 1 no hace falta borrarlo
+C 0x495F si se acaba de limpiar la lona no hay que borrar
+C 0x4961 donde se pinto el 1
+C 0x4964 lona vacia
+L 0x496D pone_el_1
+C 0x496D x del 1
+C 0x4970 x va de dos en dos puntos: cuatro por casilla
+C 0x4974 el dibujo del 1
+C 0x4978 fila 8
+C 0x497F donde se pinto el 1
+L 0x4989 pinta_el_2
+C 0x4989 se le estan cambiando los dibujos
+C 0x498E el 2 no hace falta borrarlo?
+C 0x4992 quita: el 2 no hace falta borrarlo
+C 0x4996 no hay que borrar
+C 0x4998 donde se pinto el 2
+C 0x499B lona vacia
+L 0x49A4 pone_el_2
+C 0x49A4 x del 2
+C 0x49A7 a casillas
+C 0x49AB el dibujo del 2
+C 0x49AF fila 8
+C 0x49B6 donde se pinto el 2
+L 0x49C0 sube_sprites Los ocho sprites, de 0xE100 a la VRAM
+C 0x49C0 toca subir los sprites?
+C 0x49C8 la copia de los sprites
+C 0x49CB ocho de cuatro bytes
+B 0x49D2 ===== UNO EN EL SUELO: LA CUENTA =====
+B 0x49D2 Al caer se sortea en que numeros se levanta (0x4C81, 0x4CA9). 0xE048 y 0xE049 son la etapa de cada uno: 0, tumbado; 1, de rodillas; 2, de pie.
+L 0x49D2 cuenta
+C 0x49D2 toca la cuenta?
+C 0x49D7 bit 1: acaba de caer
+C 0x49DE los dibujos de los caidos, encima de los de pie
+C 0x49E1 el publico se agita: cada 4 cuadros en vez de 10 o 16
+C 0x49E3 cada cuanto se mueve el publico
+C 0x49E9 el dibujo del 1
+C 0x49EF el dibujo del 2
+C 0x49F3 el 1, tocado
+C 0x49F6 el 2, tocado
+C 0x49F9 lo que le queda al golpe del 1
+C 0x49FC lo que le queda al golpe del 2
+C 0x49FF la etapa del 1
+C 0x4A02 la etapa del 2
+C 0x4A05 la cuenta
+C 0x4A08 quita: el 1 ya se ha movido
+C 0x4A0C quita: el 2 ya se ha movido
+C 0x4A10 la lona limpia
+C 0x4A13 el estado del 1: bit 0 en el suelo, 1 fuera de combate, 7 guardia alta
+C 0x4A16 ha caido el 1
+C 0x4A1A la energia del 1
+C 0x4A1D con 32 o mas de energia se levanta seguro
+C 0x4A1F cuando se levanta el 1
+C 0x4A24 con menos, puede que no
+L 0x4A29 sorteo_facil_1
+L 0x4A2C cuenta_cae_2
+C 0x4A2C el estado del 2
+C 0x4A2F ha caido el 2
+C 0x4A33 la energia del 2
+C 0x4A36 lo mismo con su energia
+C 0x4A38 cuando se levanta el 2
+L 0x4A42 sorteo_facil_2
+L 0x4A45 cuenta_empieza
+C 0x4A45 el sitio de cada uno y el del arbitro
+C 0x4A48 a casillas
+C 0x4A4B nadie pulsa nada
+C 0x4A4D los mandos del 1
+C 0x4A50 los del 2
+C 0x4A53 la etapa que habra que borrar
+C 0x4A56 la etapa pintada del 1
+C 0x4A59 la etapa del 2
+C 0x4A5C la etapa pintada del 2
+C 0x4A5F quita: acaba de caer
+L 0x4A64 coloca_los_tres
+C 0x4A64 quita: arbitro a la derecha del caido
+C 0x4A68 quita: arbitro a la izquierda
+C 0x4A6C quita: los dos en el suelo
+C 0x4A70 el estado del 2
+C 0x4A74 el estado del 1: bit 0 en el suelo, 1 fuera de combate, 7 guardia alta
+C 0x4A78 los dos a la vez?
+C 0x4A7D ha caido el 2
+C 0x4A81 cae el 1: el 2 se queda de pie
+C 0x4A83 la etapa del 2
+C 0x4A86 el 1, tumbado
+C 0x4A89 la ficha de la etapa del 1
+C 0x4A8C el 2, de pie
+C 0x4A8F la ficha de la etapa del 2
+C 0x4A92 y se va a su rincon
+C 0x4A94 x del 2
+C 0x4A97 x del 1
+C 0x4A9A el caido ocupa mas sitio: empieza 32 puntos mas a la izquierda
+C 0x4A9E sin salirse por la izquierda
+C 0x4AA2 x del 1
+L 0x4AA7 caido_1_puesto
+C 0x4AA7 x del 1
+L 0x4AAA arbitro_del_1
+C 0x4AAA x del 1
+C 0x4AAD segun donde caiga, el arbitro se pone a su derecha...
+C 0x4AB3 donde esta el arbitro
+C 0x4AB6 arbitro a la derecha del caido
+L 0x4ABB arbitro_del_1_izq
+C 0x4ABB ...o a su izquierda
+C 0x4ABD donde esta el arbitro
+C 0x4AC0 arbitro a la izquierda
+L 0x4AC5 cae_el_2
+C 0x4AC5 el 1 se queda de pie
+C 0x4AC7 la etapa del 1
+C 0x4ACA el 1, de pie
+C 0x4ACD la ficha de la etapa del 1
+C 0x4AD0 el 2, tumbado
+C 0x4AD3 la ficha de la etapa del 2
+C 0x4AD6 el 1, a su rincon
+C 0x4AD8 x del 1
+C 0x4ADB x del 2
+C 0x4ADE sin salirse por la derecha
+C 0x4AE4 x del 2
+L 0x4AE7 arbitro_del_2
+C 0x4AE7 x del 2
+C 0x4AEA segun donde caiga,
+C 0x4AEE a su izquierda...
+C 0x4AF0 donde esta el arbitro
+C 0x4AF3 arbitro a la izquierda
+L 0x4AF8 arbitro_del_2_der
+C 0x4AF8 ...o a su derecha
+C 0x4AFA donde esta el arbitro
+C 0x4AFD arbitro a la derecha del caido
+B 0x4B02 Los dos a la vez. Hay dos instrucciones cambiadas: "ld a,14h / ld a,(E021h)" y "ld a,34h / ld a,(E06Ch)" leen donde habia que escribir (3A por 32), asi que
+B 0x4B02 el boxeador 1 y el arbitro no se colocarian. No se nota porque aqui no se llega nunca (ver 0x46B3).
+L 0x4B02 caen_los_dos
+C 0x4B02 el 1, tumbado
+C 0x4B05 la ficha de la etapa del 1
+C 0x4B08 el 2, tumbado
+C 0x4B0B la ficha de la etapa del 2
+C 0x4B0E este valor se pierde:
+C 0x4B10 tendria que ser ld (0xE021),a
+C 0x4B13 y este:
+C 0x4B15 tendria que ser ld (0xE06C),a
+C 0x4B18 este si se guarda
+C 0x4B1A x del 2
+C 0x4B1D los dos en el suelo
+L 0x4B22 a_casillas Las dos posiciones, de pasos de dos puntos a casillas
+C 0x4B22 x del 1
+C 0x4B29 la casilla del 1 en la cuenta
+C 0x4B2C la casilla pintada del 1
+C 0x4B2F x del 2
+C 0x4B36 la casilla del 2 en la cuenta
+C 0x4B39 la casilla pintada del 2
+L 0x4B3D sigue_la_cuenta
+C 0x4B3D el estado del 1: bit 0 en el suelo, 1 fuera de combate, 7 guardia alta
+C 0x4B40 esta el 1 en el suelo?
+L 0x4B49 no_es_el_1
+C 0x4B49 de pie
+C 0x4B4C la ficha de la etapa del 1
+L 0x4B4F cuenta_el_2
+C 0x4B4F el estado del 2
+C 0x4B52 y el 2?
+L 0x4B5B no_es_el_2
+C 0x4B5B de pie
+C 0x4B5E la ficha de la etapa del 2
+L 0x4B61 brazo_del_arbitro
+C 0x4B61 la primera mitad del segundo, los dos brazos arriba y la boca abierta
+C 0x4B64 la postura del arbitro
+C 0x4B67 los cuadros del segundo
+C 0x4B6A la segunda mitad,
+C 0x4B6E arbitro a la derecha del caido?
+C 0x4B74 arbitro a la izquierda?
+C 0x4B7A los dos abajo
+L 0x4B7F brazo_derecho
+C 0x4B7F abajo el de nuestra izquierda
+L 0x4B84 brazo_izquierdo
+C 0x4B84 abajo el de nuestra derecha
+L 0x4B87 pone_brazo
+C 0x4B87 la postura del arbitro
+L 0x4B8A se_ha_levantado
+C 0x4B8A el estado del 1: bit 0 en el suelo, 1 fuera de combate, 7 guardia alta
+C 0x4B8D el estado del 2
+C 0x4B91 nadie en el suelo?
+C 0x4B95 o ha oido el diez?
+L 0x4B98 vuelve_la_pelea
+C 0x4B98 lona limpia
+C 0x4B9B los dibujos de pie
+C 0x4B9E el 1 no hace falta borrarlo
+C 0x4BA2 el 2 no hace falta borrarlo
+C 0x4BA6 donde sale el numero de la cuenta
+C 0x4BA9 dos casillas por dos de suelo
+C 0x4BB2 quita: acaba de caer
+C 0x4BB6 no: el numero de la cuenta
+C 0x4BBA no: pintar al caido
+C 0x4BBE el publico, tranquilo
+C 0x4BC0 cada cuanto se mueve el publico
+B 0x4BC4 Un segundo mas en el suelo: 0xE044 apunta al siguiente numero en que cambia de postura. Un 0 en la lista es que ya pelea.
+L 0x4BC4 caido_1
+C 0x4BC4 la cuenta
+C 0x4BC7 diez
+C 0x4BCB el estado del 1: bit 0 en el suelo, 1 fuera de combate, 7 guardia alta
+C 0x4BCE ya no esta "en el suelo"...
+C 0x4BD0 ...sino fuera de combate
+C 0x4BD2 quien ha oido el diez: 0 el 1, 1 el 2
+C 0x4BD5 el final sabe que ha sido asi
+C 0x4BD7 si: pintar los puntos
+C 0x4BDB los puntos del asalto a medias
+C 0x4BDE a la pantalla
+L 0x4BE2 caido_1_cambia
+C 0x4BE2 cuando se levanta el 1
+C 0x4BE5 la cuenta
+C 0x4BE8 le toca?
+C 0x4BEB el siguiente
+C 0x4BEC cuando se levanta el 1
+C 0x4BF0 un cero:
+C 0x4BF3 el estado del 1: bit 0 en el suelo, 1 fuera de combate, 7 guardia alta
+C 0x4BF6 a pelear
+L 0x4BF9 caido_1_sube
+C 0x4BF9 otra etapa: rodillas, de pie
+L 0x4BFD caido_1_dibujo
+C 0x4BFD la etapa del 1
+C 0x4C01 seis bytes por etapa
+C 0x4C0A la ficha de la etapa del 1
+C 0x4C0D la etapa del 1
+C 0x4C10 tumbado
+C 0x4C12 una sola vez:
+C 0x4C17 la casilla del 1 en la cuenta
+C 0x4C1A tres casillas a la derecha
+C 0x4C1C la casilla del 1 en la cuenta
+C 0x4C1F x del 1
+C 0x4C22 y su x, lo mismo
+C 0x4C24 x del 1
+C 0x4C27 el 1 ya se ha movido
+L 0x4C2C caido_2
+C 0x4C2C la cuenta
+C 0x4C2F diez
+C 0x4C33 el estado del 2
+C 0x4C3A quien ha oido el diez: 0 el 1, 1 el 2
+C 0x4C3D el final sabe que ha sido asi
+C 0x4C3F si: pintar los puntos
+C 0x4C43 los puntos del asalto a medias
+L 0x4C4A caido_2_cambia
+C 0x4C4A cuando se levanta el 2
+C 0x4C4D le toca?
+C 0x4C51 cuando se levanta el 2
+C 0x4C55 un cero:
+C 0x4C58 el estado del 2
+C 0x4C5B a pelear
+L 0x4C5E caido_2_sube
+C 0x4C5E la etapa del 2
+L 0x4C62 caido_2_dibujo
+C 0x4C62 la etapa del 2
+C 0x4C66 seis bytes por etapa
+C 0x4C6F la ficha de la etapa del 2
+C 0x4C72 la etapa del 2
+C 0x4C77 el 2 ya se ha movido?
+C 0x4C7C el 2 ya se ha movido
+L 0x4C81 sortea_dificil Con menos de 32 de energia: 76 de 256 cada una de las tres primeras listas, 12 la cuarta y 16 la quinta. Las dos ultimas son no levantarse
+C 0x4C84 cuatro bytes por lista
+C 0x4C8D la lista
+C 0x4C8F al puntero de quien ha caido
+L 0x4C93 sorteo_5
+L 0x4CA9 sortea_facil Con 32 o mas: 89, 89 y 78 de 256. Siempre se levanta
+C 0x4CB5 la lista
+L 0x4CBB sorteo_3
+B 0x4CC9 Como se pinta cada etapa: columnas, filas, dibujo y sitio en la VRAM. Tres del 1 y tres del 2.
+D 0x4CC9 0x4CED etapas_del_caido
+F 0x4CC9 2,w2,2,w2,2,w2,2,w2,2,w2,2,w2
+B 0x4CED En que numero de la cuenta se pone de rodillas, en cual de pie y en cual vuelve a pelear.
+D 0x4CED 0x4D01 listas_de_levantarse 3-5-7; 4-6-8; 5-7-9; 6 y ya no sigue; nada
+F 0x4CED 4
+B 0x4D01 ===== LOS PUNTOS DEL ASALTO =====
+B 0x4D01 Diez para cada uno. Al que se ha caido mas veces se le quitan dos por cada caida de diferencia; y si las energias se llevan mas de 32, un punto arriba o abajo
+B 0x4D01 segun quien este mas entero. Sin diferencia de caidas, el mas cansado se queda en nueve.
+L 0x4D01 apunta_el_asalto
+C 0x4D01 diez cada uno
+C 0x4D03 los puntos de este asalto, del 1
+C 0x4D06 los del 2
+C 0x4D09 los descuentos
+C 0x4D0C los puntos del 1
+C 0x4D0F los puntos de este asalto, del 1
+C 0x4D12 y al total
+C 0x4D13 los puntos del 1
+C 0x4D16 los puntos del 2
+C 0x4D19 los del 2
+C 0x4D1D los puntos del 2
+L 0x4D21 descuentos
+C 0x4D23 la energia del 1
+C 0x4D26 la energia del 2
+C 0x4D29 la diferencia de energia
+C 0x4D2E bit 1: el 1 esta mas cansado
+L 0x4D30 compara_caidas
+C 0x4D31 las caidas del 1 en el asalto
+C 0x4D34 las caidas del 2
+C 0x4D37 las del 1 menos las del 2
+C 0x4D38 iguales
+C 0x4D3C bit 0: se ha caido mas el 2
+L 0x4D40 quita_por_caidas
+C 0x4D40 dos por caida
+C 0x4D42 10 menos eso
+C 0x4D4A los puntos de este asalto, del 1
+C 0x4D4D al 1
+C 0x4D51 la energia es parecida
+L 0x4D54 quita_al_2
+C 0x4D54 los del 2
+C 0x4D57 al 2
+C 0x4D5B la energia es parecida
+L 0x4D60 uno_mas
+L 0x4D62 uno_menos
+L 0x4D64 retoca_al_1
+L 0x4D6A sin_caidas
+C 0x4D6D por 32 o menos, diez a diez
+C 0x4D70 los puntos de este asalto, del 1
+C 0x4D75 los del 2
+L 0x4D78 nueve
+B 0x4D7A ===== EL RIVAL: QUE TECLAS "PULSA" EL PROGRAMA =====
+B 0x4D7A Rellena 0xE00C, el mando del boxeador 2, como si fuera un jugador: a cero, pulsada (bits 0 a 5: arriba, abajo, izquierda, derecha, golpe, cambio). Todo sale de
+B 0x4D7A comparar un numero al azar con los 26 ajustes del nivel (0xE280-0xE299), en cuatro pasos: andar, acometer, cubrirse y pegar.
+L 0x4D7A rival
+C 0x4D7A a dos jugadores, nada
+C 0x4D7F toca los mandos?
+C 0x4D84 dando o encajando no decide
+C 0x4D89 los mandos del 1
+C 0x4D8D nada pulsado
+C 0x4D91 apunta con que le pegan (nadie lo mira luego)
+C 0x4D94 andar
+C 0x4D97 acometer
+C 0x4D9A cubrirse
+C 0x4D9D pegar
+L 0x4DA0 rival_anda
+C 0x4DA0 los segundos de acometida
+C 0x4DA3 acometiendo no: ya lo lleva 0x4E3B
+C 0x4DA5 los segundos
+C 0x4DA8 el primer segundo del asalto
+C 0x4DAC el segundo siguiente: adelante
+C 0x4DB3 20 de cada 256 cuadros mueve los pies
+C 0x4DB6 x del 2
+C 0x4DB9 x del 1
+C 0x4DBC los pasos que los separan
+C 0x4DBD a siete casillas o mas, adelante
+C 0x4DC4 mas cerca, una vez de cada cuatro, atras
+C 0x4DC8 a la derecha
+C 0x4DCC suelta izquierda
+L 0x4DD1 rival_saluda
+C 0x4DD1 de salida solo se acerca si se acerca el 1
+L 0x4DD6 rival_avanza
+C 0x4DD6 a la izquierda
+C 0x4DDA pulsa izquierda
+B 0x4DDF Aprende: cada vez que mira si se cubre de un golpe, el ajuste de ese golpe (JAB, UPPER o STRAIGHT) puede subir en uno, y se queda subido hasta que acabe el
+B 0x4DDF asalto. En las partidas medidas sube poco, porque pegando o tocado no mira. Al pasar de 255 vuelve a 0: no hay tope en el inc de 0x4E1C.
+L 0x4DDF rival_se_cubre
+C 0x4DDF que golpe tiene el 1
+C 0x4DE3 el que da el 1
+C 0x4DE5 lo que dura un golpe del 1
+C 0x4DE8 un JAB, en los dos cuadros que siguen a la salida
+C 0x4DEB lo que le queda al golpe del 1
+C 0x4DEF lo que se cubre del JAB
+L 0x4DF5 cubrirse_largo
+C 0x4DF5 lo que dura un golpe del 1
+C 0x4DFA los otros, una sola vez: cuatro cuadros antes de que lleguen
+C 0x4DFD lo que le queda al golpe del 1
+C 0x4E02 que golpe tiene el 1
+C 0x4E06 del UPPER
+C 0x4E0C del STRAIGHT
+L 0x4E12 aprende
+C 0x4E12 lo deprisa que aprende
+C 0x4E1C un poco mas para la proxima
+L 0x4E1D se_cubre_o_no
+C 0x4E22 a que altura pega el 1
+C 0x4E29 arriba: arriba
+C 0x4E2D suelta abajo
+L 0x4E32 cubre_abajo
+C 0x4E32 abajo: abajo
+C 0x4E36 suelta arriba
+L 0x4E3B rival_pega
+C 0x4E3B lo que le queda al golpe del 2
+C 0x4E3E ya esta dando
+C 0x4E40 las distancias
+C 0x4E43 1 = a tiro
+C 0x4E48 los segundos de acometida
+C 0x4E4B acometiendo:
+C 0x4E4E a por el
+C 0x4E52 suelta derecha
+C 0x4E56 el contador de cuadros
+C 0x4E59 y pega en un cuadro si y otro no
+L 0x4E5E pega_de_cerca
+C 0x4E61 el ajuste de pegar a tiro
+L 0x4E66 lanza_golpe
+C 0x4E69 el de buscar el hueco
+C 0x4E6D pega a la altura que el 1 no cubre
+C 0x4E70 con que
+C 0x4E73 golpe
+L 0x4E78 pega_de_lejos
+C 0x4E78 los segundos de acometida
+C 0x4E7B acometiendo:
+C 0x4E7E el contador de cuadros
+C 0x4E85 a por el
+C 0x4E89 suelta derecha
+L 0x4E8D pega_al_aire
+C 0x4E90 el ajuste de pegar sin llegar
+L 0x4E97 busca_el_hueco
+C 0x4E97 el estado del 1: bit 0 en el suelo, 1 fuera de combate, 7 guardia alta
+C 0x4E9A el 1 cubre arriba?
+C 0x4E9E pulsa abajo
+C 0x4EA2 si: abajo
+L 0x4EA7 hueco_arriba
+C 0x4EA7 pulsa arriba
+C 0x4EAB no: arriba
+B 0x4EB0 Los tres ajustes de elegir suman 255 en los cinco niveles (0xE287-0xE289), pero el tercero no se lee: el STRAIGHT es lo que sobra.
+L 0x4EB0 elige_golpe
+C 0x4EB3 ajuste: el reparto, JAB
+C 0x4EB6 JAB
+C 0x4EBB ajuste: el reparto, UPPER
+C 0x4EBE UPPER
+C 0x4EC2 STRAIGHT
+L 0x4EC3 golpe_elegido
+C 0x4EC4 que golpe tiene el 2
+L 0x4EC8 rival_acomete Una vez por segundo puede lanzarse a acometer, y son varios segundos
+C 0x4EC8 los cuadros del segundo
+C 0x4ECB el ultimo cuadro del segundo
+C 0x4ED1 el ajuste de acometer
+C 0x4ED6 cuantos segundos
+C 0x4ED9 los segundos de acometida
+B 0x4EDD Cuenta los golpes del 1, por clase, y guarda en tres bytes en que orden los dio. No lo lee ninguna instruccion de la ROM.
+L 0x4EDD apunta_golpes
+C 0x4EDD lo que le queda al golpe del 1
+C 0x4EE0 cuando acaba uno
+C 0x4EE3 cuantos golpes de cada clase ha dado el 1
+C 0x4EE6 que golpe tiene el 1
+C 0x4EED uno mas de su clase
+C 0x4EEE el orden de los golpes del 1
+C 0x4EF5 un 1 en la lista del JAB y un 0 en las otras
+L 0x4EFF apunta_upper
+L 0x4F0E apunta_directo
+L 0x4F17 golpes_apuntados
+B 0x4F18 ===== LOS CINCO NIVELES: 26 BYTES CADA UNO =====
+B 0x4F18 Cuadros que dura un golpe: del 1 y del 2. Luego, de 256: pegar por el hueco, pegar de lejos, acometer (y cuantos segundos), pegar a tiro; reparto de JAB, UPPER y
+B 0x4F18 STRAIGHT. Energia y aguante que quitan los golpes del 2 (JAB, UPPER, STRAIGHT cada vez) y los del 1. Cubrirse de cada golpe, y lo deprisa que aprende (de 256).
+D 0x4F18 0x4F9A niveles
+F 0x4F18 2,8,3,3,3,3,4,2,8,3,3,3,3,4,2,8,3,3,3,3,4,2,8,3,3,3,3,4,2,8,3,3,3,3,4
+B 0x4F9A ===== EL FINAL DEL COMBATE =====
+L 0x4F9A final_del_combate
+C 0x4F9A bit 0: sigue el combate
+C 0x4F9F bit 7: se acaba de decidir
+C 0x4FA3 quita: se acaba de decidir
+C 0x4FA9 el sonido pedido
+C 0x4FAC la musica de victoria
+C 0x4FAE sin guantes sueltos
+C 0x4FB1 si: subir los sprites
+C 0x4FB8 los modos
+C 0x4FBB a dos jugadores siempre es victoria
+C 0x4FBF el sonido pedido
+C 0x4FC2 la de derrota
+C 0x4FC4 los dos fuera
+C 0x4FCC empate
+C 0x4FD0 suena la de victoria
+C 0x4FD4 ha ganado el rival
+C 0x4FDA la de victoria
+C 0x4FDC bit 6: ha ganado el jugador
+C 0x4FE0 el paso del pinguino
+C 0x4FE3 el paso del pinguino, cada ocho cuadros
+C 0x4FE5 x del pinguino
+C 0x4FE8 empieza en el borde izquierdo
+C 0x4FEA sus cuatro sprites
+C 0x4FF0 la copia de los sprites
+L 0x4FF5 saluda
+C 0x4FF5 lona limpia
+C 0x4FF8 los dibujos de los que saludan
+C 0x4FFB 18 segundos mas
+C 0x4FFD los segundos
+L 0x5001 final_en_marcha
+C 0x5001 el pinguino, si toca
+C 0x5004 los segundos
+C 0x5007 el segundo 14
+C 0x500B los cuadros del segundo
+C 0x5012 el publico
+C 0x5014 el sonido pedido
+L 0x5017 final_acaba
+C 0x5017 los segundos
+C 0x501A en el 5, a la presentacion
+C 0x501F dos dibujos por segundo:
+C 0x5022 la boca cerrada
+C 0x5027 al empezar
+C 0x5029 y abierta
+C 0x502B a la mitad
+L 0x502F dibuja_ganador
+C 0x5032 los dos fuera: nada
+C 0x5038 empate
+C 0x503E el 2
+C 0x5044 el 1
+L 0x504B no_dibuja
+L 0x504C saludan_los_dos
+C 0x504C el arbitro en medio
+C 0x5055 el 1, brazo en alto
+C 0x5061 el 2
+L 0x506A saluda_el_1
+C 0x506A el arbitro
+C 0x5073 el 1, a su lado
+L 0x507C saluda_el_2
+C 0x507C el arbitro
+C 0x5085 el 2
+L 0x508E a_empezar
+B 0x5094 Solo si el jugador gana al rival y con la cuenta de diez (ni a los puntos ni por tres caidas): un pinguino cruza el ring y saca un cartel de K.O.
+L 0x5094 pinguino
+C 0x5094 ha ganado el jugador
+C 0x5099 quien ha oido el diez: 0 el 1, 1 el 2
+C 0x509C y el rival ha oido el diez
+C 0x509F el paso del pinguino
+C 0x50A5 cada ocho cuadros
+C 0x50A7 el dibujo del pinguino
+C 0x50AA un pie
+C 0x50AC dos puntos a la derecha
+L 0x50B1 pinguino_otro_pie
+C 0x50B3 a los cuatro
+C 0x50B6 el dibujo del pinguino
+C 0x50B9 el otro pie
+L 0x50BE pinguino_cartel
+C 0x50BE los segundos
+C 0x50C1 los segundos 10
+C 0x50C5 y 9
+L 0x50C9 saca_el_cartel
+C 0x50C9 el dibujo del pinguino
+C 0x50CC de frente
+C 0x50CE y del pinguino
+C 0x50D1 mas arriba, que ahora es el doble de alto
+C 0x50DA bit 0 del registro 1: sprites al doble
+C 0x50E3 el quinto sprite
+C 0x50E6 el cartel: letras
+C 0x50E8 la x del primer sprite
+C 0x50EB 12 puntos a la izquierda
+C 0x50F0 "K.O."
+C 0x50F3 blancas
+C 0x50FB y el cartel
+C 0x50FE rojo
+L 0x5102 sin_cartel
+C 0x5102 el quinto sprite
+C 0x5105 0xD0: de aqui en adelante, ningun sprite
+C 0x5107 el sexto
+C 0x510C y del pinguino
+C 0x510F su altura
+C 0x5118 sprites a su tamano
+L 0x5124 mueve_el_pinguino
+C 0x5124 las x
+C 0x5127 los dibujos
+C 0x512A a la VRAM ya
+L 0x5132 pinguino_x
+C 0x5132 x del pinguino
+C 0x5135 la misma en los cuatro
+C 0x5137 la x del primer sprite
+L 0x513D pinguino_y
+C 0x513D y del pinguino
+C 0x5140 la misma en los cuatro
+C 0x5142 la copia de los sprites
+L 0x5148 pinguino_dibujo
+C 0x5148 el dibujo del pinguino
+C 0x514B de cuatro en cuatro
+C 0x514D el dibujo del primero
+L 0x5150 a_los_cuatro Escribe A en un campo de cuatro sprites seguidos, sumandole C cada vez
+C 0x5150 cuatro bytes por sprite
+L 0x5155 a_los_cuatro_otro
+L 0x515B pinguino_anda
+C 0x515B los segundos
+C 0x515E con el cartel no anda
+C 0x5164 x del pinguino
+C 0x5167 dos puntos
+C 0x5169 no se sale por la derecha
+C 0x516A x del pinguino
+D 0x516E 0x517E sprites_del_pinguino y, x, dibujo y color: negro, blanco, amarillo y rojo
+F 0x516E 4
+B 0x517E ===== LAS BARRAS DE ENERGIA =====
+B 0x517E Cada barra son ocho casillas en el tercio de abajo: las llenas usan un caracter (0x0A, 0x0C) y la del final, otro (0x0B, 0x0D) que se dibuja a medida.
+L 0x517E barras
+C 0x517E toca las barras?
+C 0x5183 las casillas del 1
+C 0x5186 el dibujo del caracter 0x0B
+C 0x5189 el caracter lleno
+C 0x518C la energia del 1
+C 0x518F sus colores
+C 0x5195 las del 2
+C 0x5198 el dibujo del 0x0D
+C 0x519E la energia del 2
+C 0x51A1 sus colores
+L 0x51A7 barra
+C 0x51AC el color, segun lo que quede
+C 0x51B0 los dos caracteres
+C 0x51B9 ocho casillas vacias
+L 0x51BB barra_vacia
+C 0x51C1 B = llenas; A = columnas de la ultima
+C 0x51C6 ninguna llena
+L 0x51C8 barra_llena
+C 0x51CD justa: no hay casilla a medias
+L 0x51CE barra_a_medias
+C 0x51CE el otro caracter
+L 0x51D3 barra_recorta
+C 0x51D3 un bit por columna
+C 0x51D7 las que se ven, a la izquierda
+C 0x51D9 las ocho lineas iguales
+L 0x51DF color_de_barra
+C 0x51E0 hasta 32
+C 0x51E2 rojo
+C 0x51E6 hasta 80
+C 0x51E8 amarillo
+C 0x51EC mas: azul
+L 0x51EF tope_de_barra Tope 0x7F. Nunca pasa: 0x57F3 ya lo pone antes
+B 0x51F4 Escribe en HL, que aqui es 0x3050 o 0x3060: la BIOS, no la energia. No hace nada.
+L 0x51F6 mide_barra De 0 a 127 de energia, 64 columnas
+C 0x51F7 dos de energia por columna
+C 0x51FA ocho columnas por casilla
+C 0x5200 las que sobran
+B 0x5203 ===== PINTAR: LO BASICO =====
+L 0x5203 a_la_vram LDIRVM sin perder BC, DE ni HL (y DE es el origen)
+L 0x520E bloque B filas de C casillas desde DE, en la tabla de nombres
+C 0x520F una fila
+C 0x5215 el origen avanza lo que mide la fila
+C 0x5218 y el destino, una fila entera de pantalla
+L 0x5221 borra_pantalla
+C 0x5221 32 sprites
+C 0x5227 fuera de la pantalla
+C 0x5232 768 casillas
+C 0x5235 el espacio
+B 0x523E ===== ESPERA, CUENTAS Y AZAR =====
+L 0x523E espera B vueltas de 14815 pasos
+C 0x523E menos uno
+L 0x5241 espera_vuelta
+L 0x5244 espera_paso
+L 0x524A divide HL entre E: cociente en DE, resto en A
+C 0x524C mas de un byte
+C 0x524F si no cabe ni una vez
+C 0x5252 el resto es el
+L 0x5257 divide_largo
+C 0x5258 primero el byte alto
+C 0x525D y luego el bajo con el resto
+L 0x5262 divide_byte
+C 0x5262 ocho bits
+L 0x5266 divide_bit
+C 0x5268 no cabe
+L 0x526B divide_no
+C 0x526B el bit del cociente
+B 0x5271 Multiplicar, dividir y buena parte del motor de sonido son los mismos bytes que en Bank Panic, la otra version de Sega para MSX: 309 bytes en 11 trozos de 12 o mas.
+L 0x5271 multiplica HL = L por E
+L 0x5277 multiplica_bit
+L 0x527B multiplica_no
+L 0x527E azar A = un numero al azar: la semilla de 0xE041 gira y se mezcla con R
+C 0x527F la semilla del azar
+C 0x528D el bit nuevo
+C 0x5292 a cero se quedaria parada
+L 0x5295 azar_mezcla
+C 0x5295 el contador de refresco del Z80
+C 0x5298 la semilla del azar
+B 0x529D ===== LOS GUANTES: SPRITES QUE VAN CON EL GOLPE =====
+B 0x529D Cuatro sprites por boxeador, dos dibujos de alto y dos colores. Solo se ven mientras el golpe esta fuera; si no, en x = 255.
+L 0x529D guantes
+C 0x529D toca los guantes?
+C 0x52A2 los ocho, escondidos
+C 0x52A5 el 1, tocado
+C 0x52A9 al que le han dado no se le ven
+C 0x52AB lo que dura un golpe del 1
+C 0x52AF que golpe tiene el 1
+C 0x52B2 el JAB sale desde el principio
+C 0x52B5 los otros, desde la mitad
+L 0x52B7 guante_1
+C 0x52B8 lo que le queda al golpe del 1
+C 0x52BB el estado del 1: bit 0 en el suelo, 1 fuera de combate, 7 guardia alta
+C 0x52BE que golpe tiene el 1
+C 0x52C1 0: el 1
+L 0x52C5 guantes_2
+C 0x52C5 el 2, tocado
+C 0x52C9 al que le han dado no se le ven
+C 0x52CA lo que dura un golpe del 2
+C 0x52CE que golpe tiene el 2
+C 0x52D2 el JAB sale desde el principio
+C 0x52D4 los otros, desde la mitad
+L 0x52D6 guante_2
+C 0x52D7 lo que le queda al golpe del 2
+C 0x52DA el estado del 2
+C 0x52DD que golpe tiene el 2
+C 0x52E0 1: el 2
+L 0x52E2 guante
+C 0x52E5 no esta dando
+C 0x52E8 todavia no
+C 0x52EB los dibujos del 1
+C 0x52F1 los del 2
+L 0x52F4 guante_altura
+C 0x52FA doce dibujos mas alla, los de arriba
+L 0x52FE guante_clase
+C 0x5301 cuatro dibujos por golpe
+L 0x5304 guante_busca
+C 0x530C x del 2
+C 0x530F el 2: 16 puntos a la izquierda
+C 0x5311 el quinto sprite
+C 0x5316 x del 1
+C 0x5319 el 1: 32 a la derecha
+C 0x531B la copia de los sprites
+L 0x531E guante_coloca
+C 0x531E pasos de dos puntos
+C 0x531F a la casilla, como el cuerpo
+L 0x5329 guante_x
+C 0x532F el primer dibujo
+C 0x5330 cada uno, cuatro mas
+L 0x5338 guante_dibujo
+L 0x533E esconde_guantes
+C 0x5341 la copia de los sprites
+D 0x534A 0x536A guantes_escondidos y, x (255), dibujo y color: rojo claro y amarillo los del 1; negro y rojo los del 2
+F 0x534A 4
+B 0x536A ===== CARGAR LOS DIBUJOS =====
+L 0x536A carga_letras 185 caracteres iguales en los tres tercios, con sus colores
+C 0x5373 185 de ocho bytes
+C 0x5379 el segundo tercio
+C 0x537F el tercero
+C 0x5385 los colores del primero
+C 0x5397 los de los numeros de la cuenta
+C 0x53A9 la campana y el publico
+C 0x53C1 CHAMPION
+C 0x53C7 azul
+C 0x53CC BOXING
+C 0x53D2 rojo claro
+L 0x53DB colores_de_letras
+C 0x53DB 48 caracteres
+C 0x53DE blanco sobre transparente
+L 0x53E3 colores_de_numeros
+C 0x53E3 31 caracteres
+C 0x53E6 rojo sobre blanco
+L 0x53EB carga_ring El ring, el arbitro y los boxeadores de pie, en el tercio de en medio
+C 0x53F1 192 caracteres
+C 0x53FA y sus colores
+L 0x5403 carga_caidos Encima de los de pie, desde el caracter 0x31
+C 0x5409 143 caracteres
+C 0x5412 y sus colores
+L 0x541B carga_ganadores Encima de los de pie, desde el caracter 0x31
+C 0x5421 64 caracteres
+C 0x542A y sus colores
+L 0x5433 carga_sprites
+C 0x5439 62 dibujos de 16x16
+L 0x543F decorado
+C 0x543F toca el decorado; nadie la pone?
+L 0x544C pinta_marcador
+C 0x544F "1UP LEVEL ROUND TIME 2UP"
+C 0x545B y siete filas vacias
+L 0x5463 pinta_lona Ocho filas de la 8 a la 15: cuerdas, postes y lona
+L 0x546F pinta_suelo
+C 0x5472 tres filas, el canto del ring
+C 0x547D cinco, el suelo
+B 0x5485 ===== EL MARCADOR =====
+L 0x5485 pinta_tiempo
+C 0x5485 toca pintar el tiempo?
+C 0x548A los modos
+C 0x548D en el descanso no
+C 0x5490 el tiempo, en caracteres
+C 0x5493 los segundos
+C 0x5496 a minutos y segundos
+C 0x5499 debajo de "TIME"
+C 0x549C el tiempo, en caracteres
+C 0x549F m:ss
+L 0x54A5 pinta_golpes El nombre del golpe elegido de cada uno
+C 0x54A5 toca pintar el nombre del golpe?
+C 0x54AA que golpe tiene el 1
+C 0x54B3 que golpe tiene el 2
+L 0x54B9 nombre_del_golpe
+C 0x54BA "JAB"
+C 0x54C0 "UPPER"
+C 0x54C5 "STRAIGHT"
+L 0x54C8 nombre_pinta
+L 0x54CE pinta_puntos
+C 0x54CE toca pintar los puntos?
+C 0x54D3 los puntos del 1
+C 0x54D6 debajo de "1UP"
+C 0x54DC los puntos del 2
+C 0x54DF debajo de "2UP"
+L 0x54E2 pinta_numero El byte de DE, en tres cifras en HL
+C 0x54E6 sin ceros delante
+C 0x54EA tres cifras
+L 0x54F3 a_tres_cifras
+C 0x54F4 tres cifras
+C 0x54F7 de cien en cien
+C 0x54FD de diez en diez
+C 0x5503 las unidades
+L 0x5505 resta_repetida
+C 0x5509 la que sobro
+L 0x550D quita_ceros
+C 0x550D tres cifras
+C 0x5513 un espacio
+C 0x5518 otro
+L 0x551B pinta_asalto
+C 0x551B toca pintar el asalto?
+C 0x5520 los modos
+C 0x5523 en el descanso no
+C 0x5526 el asalto
+C 0x5529 debajo de "ROUND"
+L 0x552F pinta_la_cuenta El numero de la cuenta, en rojo, en la lona
+C 0x552F toca el numero de la cuenta?
+C 0x5534 se salta un cuadro si se lo piden; nadie se lo pide
+C 0x5538 quita: saltarse un cuadro
+C 0x553D los segundos
+C 0x5540 asalto recien empezado:
+C 0x5544 se borra
+L 0x5550 cuenta_numero
+C 0x5550 la cuenta
+C 0x5553 sin cuenta
+C 0x5559 fila 17, columna 15
+L 0x5562 dibujo_del_numero DE... HL = las cuatro casillas del numero A, de 1 a 10
+C 0x5562 cuatro bytes por numero
+B 0x556D ===== EL CAIDO Y EL ARBITRO =====
+L 0x556D pinta_caido En los cuadros impares los boxeadores; en los pares, el arbitro
+C 0x556D toca pintar al caido?
+C 0x5572 se salta un cuadro si se lo piden; nadie se lo pide
+C 0x5576 quita: saltarse un cuadro
+C 0x557B los cuadros del segundo
+C 0x5583 lo que se pinto la ultima vez
+C 0x5589 seis bytes por etapa
+C 0x558C con que se borra
+C 0x559C la casilla de entonces
+L 0x55A3 caido_borra_1
+C 0x55A4 borrado
+C 0x55A7 la casilla del 1 en la cuenta
+C 0x55AA la casilla pintada del 1
+C 0x55AD la etapa del 1
+C 0x55B0 la etapa pintada del 1
+C 0x55B3 la etapa de ahora
+C 0x55B6 columnas, filas,
+C 0x55BA dibujo
+C 0x55BE y sitio
+C 0x55C2 su casilla
+L 0x55C9 caido_pone_1
+C 0x55CD lo mismo con el 2
+C 0x55D6 con que se borra
+C 0x55E6 la casilla pintada del 2
+L 0x55ED caido_borra_2
+C 0x55F1 la casilla del 2 en la cuenta
+C 0x55F4 la casilla pintada del 2
+C 0x55F7 la etapa del 2
+C 0x55FA la etapa pintada del 2
+C 0x55FD la etapa de ahora
+C 0x560C la casilla del 2 en la cuenta
+L 0x5613 caido_pone_2
+L 0x5617 pinta_el_arbitro
+C 0x5617 donde esta, a casillas
+C 0x5621 fila 8
+C 0x5625 la postura que toque. La primera vez puede valer aun 0, y entonces pinta 40 bytes de la BIOS durante dos cuadros
+D 0x562F 0x564D borrar_etapas las de 0x4CC9, pero con lona vacia; hay cinco porque la etapa puede seguir subiendo
+F 0x562F 2,w2,2,w2,2,w2,2,w2,2,w2
+B 0x564D ===== LOS PUNTOS DEL ASALTO, SOBRE EL PUBLICO =====
+L 0x564D pinta_nota En el descanso, dos numeros blancos y rojos entre el publico: lo que se ha llevado cada uno en el asalto
+C 0x564D toca los puntos del asalto?
+C 0x5652 cada cuanto se mueve el publico
+C 0x5655 a mitad de lo que tarda el publico en moverse, para que no los tape
+C 0x5657 lo que falta para que se mueva
+C 0x565C los modos
+C 0x565F antes del primer asalto no hay nada
+C 0x5664 los del 2
+C 0x566B fila 3, columna 25
+C 0x5674 los del 1
+C 0x567B fila 3, columna 5
+C 0x5684 una vez y ya
+B 0x5689 ===== EL PUBLICO =====
+L 0x5689 pinta_publico
+C 0x5689 toca el publico?
+C 0x568E filas 2 a 4
+C 0x5697 filas 5 a 7
+C 0x56A0 no: el publico
+L 0x56A5 fila_de_publico
+C 0x56A5 ocho grupos de cuatro casillas
+L 0x56A7 grupo
+C 0x56AD 80 de 256, el otro dibujo
+C 0x56B2 doce bytes mas alla
+L 0x56B7 grupo_pinta
+C 0x56B7 tres filas de cuatro
+C 0x56BF el siguiente
+L 0x56C5 grupo_siguiente
+L 0x56CA pinta_barras Las casillas de las dos barras; los dibujos los ha hecho 0x517E
+C 0x56CA toca las casillas de las barras?
+C 0x56D2 la barra del 1
+C 0x56DE la barra del 2
+L 0x56E7 a_minutos El byte de DE, en m:ss
+L 0x56EA cuenta_minutos
+C 0x56EA 60
+L 0x56F1 minutos_hechos
+C 0x56F5 los dos puntos
+L 0x56FA cuenta_decenas
+L 0x5701 decenas_hechas
+B 0x5707 ===== EL RELOJ =====
+B 0x5707 Un "segundo" del juego son 48 cuadros, o sea 0,8 segundos en un MSX de 60 Hz: los 90 del asalto se pasan en 72.
+L 0x5707 reloj
+C 0x5707 toca el reloj?
+C 0x570C los modos
+C 0x5710 cuando se mueve el publico
+C 0x5713 cuanto le queda al que han dado
+C 0x5716 y a los golpes en marcha
+C 0x5719 el contador de cuadros
+C 0x571C cuadros pares e impares
+C 0x571D el balanceo
+C 0x5720 los cuadros del segundo
+C 0x5724 hasta que pasen 48
+C 0x5725 otro segundo
+C 0x5727 la acometida del rival
+C 0x572A el 1 recupera energia
+C 0x572D el estado del 1: bit 0 en el suelo, 1 fuera de combate, 7 guardia alta
+C 0x5733 y el 2
+C 0x5736 el estado del 2
+C 0x573C y aguante
+C 0x573F bit 2: descanso
+C 0x5746 el estado del 1: bit 0 en el suelo, 1 fuera de combate, 7 guardia alta
+C 0x5749 el estado del 2
+C 0x574D si hay uno en el suelo
+C 0x574F la cuenta
+C 0x5752 los segundos
+C 0x5755 un segundo menos
+C 0x5758 ya no quedan
+C 0x575A al descanso
+C 0x575E el asalto
+C 0x5762 eran ocho asaltos
+C 0x5766 bit 3: se acabo
+C 0x576A que se vean los puntos
+C 0x576E los del ultimo asalto
+C 0x5774 y que no se borren
+L 0x5779 otro_asalto
+C 0x5779 el asalto
+C 0x577C 90 segundos
+C 0x577E los puntos del que acaba
+C 0x5781 cada cuanto se mueve el publico
+C 0x5784 el publico, tranquilo
+C 0x5786 los modos
+C 0x5789 a dos jugadores no cambia nada
+B 0x578C En cada asalto se vuelve a los ajustes del nivel (y el rival olvida lo aprendido) y los UPPER y los STRAIGHT de los dos quitan tanto mas como el numero de asalto.
+C 0x578C los ajustes, de nuevo
+C 0x578F A = el asalto que viene
+C 0x5793 energia que quita el UPPER del 2
+C 0x5797 energia que quita el UPPER del 2
+C 0x579A energia que quita el STRAIGHT del 2
+C 0x579E energia que quita el STRAIGHT del 2
+C 0x57A1 aguante que quita el UPPER del 2
+C 0x57A5 aguante que quita el UPPER del 2
+C 0x57A8 aguante que quita el STRAIGHT del 2
+C 0x57AC aguante que quita el STRAIGHT del 2
+C 0x57AF energia que quita el UPPER del 1
+C 0x57B3 energia que quita el UPPER del 1
+C 0x57B6 energia que quita el STRAIGHT del 1
+C 0x57BA energia que quita el STRAIGHT del 1
+C 0x57BD aguante que quita el UPPER del 1
+C 0x57C1 aguante que quita el UPPER del 1
+C 0x57C4 aguante que quita el STRAIGHT del 1
+C 0x57C8 aguante que quita el STRAIGHT del 1
+L 0x57CC reloj_descanso
+C 0x57CC los segundos de descanso
+C 0x57D1 ocho para el siguiente
+C 0x57D3 se acabo el descanso
+L 0x57D8 cuenta_uno_mas
+C 0x57D8 la cuenta
+L 0x57DD recupera Por segundo: 2 peleando, 4 en el suelo, 8 en el descanso
+C 0x57DD descanso
+C 0x57E4 descansando
+L 0x57E9 recupera_peleando
+C 0x57EA en el suelo?
+L 0x57EE recupera_dos_mas
+L 0x57F0 recupera_dos
+C 0x57F3 tope 127
+B 0x57F9 El aguante (0xE03F, 0xE040) es lo que hay que gastar para tumbar a alguien con menos de 40 de energia. Aqui hay un fallo: 0x5815 compara la energia (A) donde lo suyo
+B 0x57F9 era el aguante que acaba de subir. Con 13 o mas de energia el aguante se rellena entero, a 12, cada segundo; con menos de 13 sube uno por segundo y sin tope.
+L 0x57F9 recupera_aguante
+C 0x57F9 el aguante del 1
+C 0x57FC la energia del 1
+C 0x5802 el aguante del 2
+C 0x5805 la energia del 2
+L 0x5808 aguante_de_uno
+C 0x5809 con 40 o mas, entero
+C 0x580D con 17 o mas, de dos en dos
+L 0x5813 aguante_dos
+L 0x5814 aguante_uno
+C 0x5815 A sigue siendo la energia
+L 0x5818 aguante_entero
+L 0x581B gasta_acometida
+C 0x581B los segundos de acometida
+C 0x5821 los segundos de acometida
+L 0x5825 pasa_el_golpe
+C 0x5825 el 1, tocado
+C 0x5828 ya se le ha pasado
+C 0x582C el 1, tocado
+L 0x582F pasa_el_golpe_2
+C 0x582F el 2, tocado
+C 0x5832 ya se le ha pasado
+C 0x5835 el 2, tocado
+L 0x5839 pasa_los_golpes
+C 0x5839 lo que le queda al golpe del 1
+L 0x5841 pasa_golpe_2
+C 0x5841 lo que le queda al golpe del 2
+L 0x5849 cuenta_del_publico
+C 0x5849 lo que falta para que se mueva
+C 0x584D al pasar de cero
+C 0x5851 otra vez
+L 0x5854 publico_guarda
+C 0x5854 lo que falta para que se mueva
+L 0x5858 balanceo El vaiven de cada uno: cuanto mas cansado, mas despacio
+C 0x5858 el vaiven del 1
+C 0x585B cuanto dura el vaiven del 1
+C 0x585E la energia del 1
+C 0x5864 el vaiven del 2
+C 0x5867 cuanto dura el del 2
+C 0x586A la energia del 2
+L 0x586D balanceo_de_uno
+C 0x5877 de 33 cuadros, uno menos por cada seis de energia
+C 0x5881 lo que dura entero
+C 0x5883 lo que queda
+L 0x5884 balanceo_baja
+B 0x5886 ===== ANDAR Y DISTANCIA =====
+B 0x5886 0xE036, a cero lo que pasa. Bit 7: a menos de seis casillas, llega el STRAIGHT. Bit 6: a menos de cinco, llegan todos. Bits 0 y 3: ya no caben mas cerca. Bit 1: el 1 en
+B 0x5886 las cuerdas. Bit 2: el 2 en las suyas.
+L 0x5886 anda
+C 0x5886 toca andar?
+C 0x588B las distancias
+C 0x588E todo se puede
+C 0x5890 x del 1
+C 0x5893 su rincon
+C 0x5897 (este no lo mira nadie)
+C 0x5899 mas a la izquierda, no
+L 0x589B anda_2_en_su_rincon
+C 0x589B x del 2
+C 0x589E el otro rincon
+C 0x58A0 (ni este)
+C 0x58A2 mas a la derecha, no
+L 0x58A6 mide
+C 0x58A6 x del 1
+C 0x58A9 a casillas
+C 0x58AD la del 1 y seis mas
+C 0x58B0 x del 2
+C 0x58B7 el 2 esta mas alla
+C 0x58BA a tiro de STRAIGHT
+L 0x58BC mide_cerca
+C 0x58C3 uno encima del otro:
+C 0x58C7 x del 2
+C 0x58CA el 2, un paso atras
+C 0x58CB x del 2
+L 0x58CE a_tiro
+C 0x58CE (con el bit 6 basta)
+C 0x58D0 a tiro de todos
+C 0x58D2 el 1 no puede ir a la derecha
+C 0x58D4 ni el 2 a la izquierda
+L 0x58D6 mueve_a_los_dos
+C 0x58D6 las teclas del 2
+C 0x58DA las del 1
+C 0x58DE lo que se puede
+C 0x58DF x del 1
+C 0x58E6 x del 2
+L 0x58E9 mueve
+C 0x58E9 se puede a la derecha?
+C 0x58EA y la pulsa?
+C 0x58F0 dos puntos
+L 0x58F1 mueve_izquierda
+C 0x58F1 se puede a la izquierda?
+C 0x58F2 y la pulsa?
+C 0x58F6 dos puntos
+B 0x58F8 ===== EL MOTOR DE SONIDO =====
+B 0x58F8 Ocho voces de 28 bytes desde 0xE310. Cada sonido trae sus voces ya colocadas. Varias comparten canal del PSG y las que llegan despues hacen callar a las otras
+B 0x58F8 con el bit 2. Ficha: +0 marcas (7 suena, 6 sin periodo, 5 se desliza, 3 periodos sueltos, 2 tapada), +1 canal, +2 compas, +3 cuadros que lleva, +5 duracion, +7 donde lee,
+B 0x58F8 +9 transporte, +0A pila, +0C envolvente, +0D volumen, +0E numero de sonido, +0F paso, +11 periodo, +13 el que suena, +15 al que se desliza, +17 volumen que suena, +18 repeticiones.
+L 0x58F8 motor_de_sonido Una vez por cuadro
+C 0x58F8 si han pedido algo
+C 0x58FB la primera voz
+C 0x58FF ocho voces
+L 0x5901 voz_siguiente
+C 0x5902 suena
+C 0x5909 28 bytes cada una
+L 0x5912 atiende_pedido
+C 0x5912 el sonido pedido
+C 0x5915 0: callar todo
+C 0x591A 0xFF: lo mismo
+C 0x591F busca el numero desde el final de la lista
+C 0x5927 0x80: nada nuevo
+C 0x5928 BC = los que quedaban por mirar
+C 0x592B dos bytes cada uno
+C 0x5931 a su rutina
+D 0x5932 0x5941 numeros_de_sonido
+F 0x5932 15
+D 0x5941 0x595F rutinas_de_sonido
+F 0x5941 w5
+B 0x595F Cada sonido: los que son musica callan todo antes; los golpes solo tapan las voces que ocupan su canal, y no suenan si manda una musica (0xE301).
+L 0x595F sonido_81 La musica de antes del combate
+C 0x595F calla lo demas
+C 0x5962 tres tonos, sin ruido
+C 0x5967 bit 0: musica de fondo
+C 0x596A bit 0: hay musica de fondo (al soltar otro sonido, vuelve)
+C 0x596F la primera voz
+L 0x5977 sonido_82 Victoria
+C 0x5977 calla lo demas
+C 0x597A tres tonos, sin ruido
+C 0x5982 la primera voz
+L 0x598B sonido_83 La campana
+C 0x598B calla lo demas
+C 0x598E bits 0 y 1: manda una musica
+C 0x5991 nadie la tapa
+C 0x5993 tres tonos, sin ruido
+C 0x599B la primera voz
+L 0x59A4 sonido_84 Cada numero de la cuenta, y la flecha del menu
+C 0x59A4 bits 0 y 1: manda una musica
+C 0x59A7 mientras suene el "uno", no
+C 0x59AC la quinta voz
+C 0x59AF tapa la voz del publico
+C 0x59B1 la sexta voz
+C 0x59B4 y su ruido
+C 0x59B9 la primera voz
+L 0x59C2 sonido_85 El "uno" de la cuenta
+C 0x59C2 tres tonos, sin ruido
+C 0x59C7 bits 0 y 1: manda una musica
+C 0x59CA que no la tapen
+C 0x59CC calla lo demas
+C 0x59D2 la primera voz
+L 0x59DB sonido_86 JAB del 1, al aire
+C 0x59DB bits 0 y 1: manda una musica
+C 0x59DE manda otro
+C 0x59E3 la tercera voz
+C 0x59E6 tapa el tercer canal de la musica
+C 0x59E8 la septima voz
+C 0x59EB y el ruido del publico
+C 0x59ED ruido en el tercer canal
+C 0x59F5 la cuarta voz
+L 0x59FE sonido_87 JAB del 2, al aire
+C 0x59FE bits 0 y 1: manda una musica
+C 0x5A01 manda otro
+C 0x5A06 la tercera voz
+C 0x5A09 tapa el tercer canal de la musica
+C 0x5A0B la septima voz
+C 0x5A0E y el ruido del publico
+C 0x5A10 ruido en el tercer canal
+C 0x5A18 la cuarta voz
+L 0x5A21 sonido_88 Le han dado al 2
+C 0x5A21 la quinta voz
+C 0x5A24 tapa las voces del publico
+C 0x5A26 la sexta voz
+C 0x5A2E la primera voz
+L 0x5A37 sonido_89 Le han dado al 1
+C 0x5A37 la quinta voz
+C 0x5A3A tapa las voces del publico
+C 0x5A3C la sexta voz
+C 0x5A44 la primera voz
+L 0x5A4D sonido_8A El publico
+C 0x5A4D ruido en el tercer canal
+C 0x5A55 la quinta voz
+L 0x5A5E sonido_8B Derrota
+C 0x5A5E tres tonos, sin ruido
+C 0x5A63 calla lo demas
+C 0x5A69 la primera voz
+L 0x5A72 sonido_8C STRAIGHT del 1
+C 0x5A72 bits 0 y 1: manda una musica
+C 0x5A75 manda otro
+C 0x5A7A la tercera voz
+C 0x5A7D tapa el tercer canal de la musica
+C 0x5A7F la septima voz
+C 0x5A82 y el ruido del publico
+C 0x5A84 ruido en el tercer canal
+C 0x5A8C la cuarta voz
+L 0x5A95 sonido_8D UPPER del 1
+C 0x5A95 bits 0 y 1: manda una musica
+C 0x5A98 manda otro
+C 0x5A9D ruido en el tercer canal
+C 0x5AA2 la tercera voz
+C 0x5AA5 tapa el tercer canal de la musica
+C 0x5AA7 la septima voz
+C 0x5AAA y el ruido del publico
+C 0x5AAF la cuarta voz
+L 0x5AB7 sonido_8E STRAIGHT del 2
+C 0x5AB7 bits 0 y 1: manda una musica
+C 0x5ABA manda otro
+C 0x5ABF ruido en el tercer canal
+C 0x5AC4 la tercera voz
+C 0x5AC7 tapa el tercer canal de la musica
+C 0x5AC9 la septima voz
+C 0x5ACC y el ruido del publico
+C 0x5AD1 la cuarta voz
+L 0x5AD9 sonido_8F UPPER del 2
+C 0x5AD9 bits 0 y 1: manda una musica
+C 0x5ADC manda otro
+C 0x5AE1 ruido en el tercer canal
+C 0x5AE6 la tercera voz
+C 0x5AE9 tapa el tercer canal de la musica
+C 0x5AEB la septima voz
+C 0x5AEE y el ruido del publico
+C 0x5AF3 la cuarta voz
+L 0x5AF9 coloca_voces HL = la cabecera del sonido, DE = la primera voz que ocupa, A' = su numero
+C 0x5AF9 la lista de voces
+C 0x5AFD cuantas
+L 0x5AFF coloca_voz
+C 0x5B05 14 bytes de salida
+C 0x5B0B el numero, para buscar sus envolventes
+C 0x5B0F lo demas, a cero
+L 0x5B11 coloca_ceros
+L 0x5B1A pedido_atendido
+C 0x5B1A 0x80: nada pendiente
+C 0x5B1C el sonido pedido
+B 0x5B20 Una voz, un cuadro: avanza la nota, calcula deslizamiento y envolvente y lo escribe en el PSG.
+L 0x5B20 toca_voz
+C 0x5B20 los cuadros que lleva
+C 0x5B23 los cuadros, byte alto
+C 0x5B26 un cuadro mas
+C 0x5B27 los cuadros que lleva
+C 0x5B2A los cuadros, byte alto
+C 0x5B2D la duracion
+C 0x5B30 la duracion, byte alto
+C 0x5B34 la nota se ha acabado?
+C 0x5B36 la siguiente
+C 0x5B39 el periodo de la nota
+C 0x5B3C el periodo, byte alto
+C 0x5B40 periodo 0: silencio
+C 0x5B43 el volumen que suena
+L 0x5B4A voz_periodo
+C 0x5B4A se desliza?
+C 0x5B50 el periodo que suena
+C 0x5B53 el que suena, byte alto
+L 0x5B58 voz_desliza
+C 0x5B59 el periodo al que se desliza
+C 0x5B5C byte alto
+C 0x5B60 lo que hay de un periodo al otro
+C 0x5B64 en positivo
+L 0x5B69 desliza_parte
+C 0x5B6A los cuadros que lleva
+C 0x5B6D por lo que lleva
+C 0x5B70 la duracion
+C 0x5B73 entre lo que dura
+C 0x5B79 el signo
+L 0x5B84 desliza_suma
+C 0x5B86 el periodo que suena
+C 0x5B89 el que suena, byte alto
+L 0x5B8C voz_volumen
+C 0x5B8C la envolvente
+C 0x5B8F sin envolvente: el volumen, tal cual
+C 0x5B92 el volumen
+C 0x5B97 el volumen que suena
+L 0x5B9C voz_envolvente
+C 0x5B9C la primera es la 1
+C 0x5B9D la tabla de sonidos, salvo su primer byte
+C 0x5BA3 que sonido es
+C 0x5BA6 la de este
+C 0x5BAC la segunda palabra: sus envolventes
+C 0x5BB6 la que toque
+L 0x5BBF voz_al_psg
+C 0x5BBF sin periodo
+C 0x5BC5 periodo, byte bajo
+C 0x5BCB el periodo que suena
+C 0x5BD0 al PSG
+C 0x5BD3 y alto
+C 0x5BDA el ruido solo tiene uno
+C 0x5BDE el que suena, byte alto
+C 0x5BE5 al PSG
+L 0x5BE8 voz_al_volumen
+C 0x5BEE el volumen que suena
+C 0x5BF3 envolvente del propio PSG
+C 0x5BF8 todo suena tres puntos mas bajo
+C 0x5BFA y no menos de cero
+L 0x5C00 voz_escribe
+D 0x5C05 0x5C09 registro_bajo canal 0, 1, 2 y ruido
+D 0x5C09 0x5C0D registro_alto
+D 0x5C0D 0x5C11 registro_volumen
+B 0x5C11 Envolventes: medio byte por cuadro. 0, desde el principio; 1, ahi se queda; 2, silencio; de 3 a 15, lo que se quita al volumen (15, nada).
+L 0x5C11 envolvente_desde
+C 0x5C11 el paso de la envolvente
+L 0x5C14 envolvente
+C 0x5C15 el paso de la envolvente
+C 0x5C18 dos pasos por byte
+C 0x5C22 los impares, el medio byte bajo
+C 0x5C24 los pares, el alto
+C 0x5C28 0: vuelta a empezar
+C 0x5C2B 1:
+C 0x5C2F repite el anterior
+L 0x5C34 envolvente_fin
+C 0x5C34 2: silencio
+L 0x5C38 envolvente_resta
+C 0x5C38 el paso de la envolvente
+C 0x5C3B de -12 a 0
+C 0x5C3D el volumen
+C 0x5C41 no baja de cero
+L 0x5C43 envolvente_cero
+L 0x5C44 envolvente_pone
+C 0x5C44 el volumen que suena
+B 0x5C48 ===== LEER LA MUSICA =====
+B 0x5C48 0, silencio; de 1 a 0x7F, nota (mas el transporte) y despues su duracion; de 0x80 en adelante, orden.
+L 0x5C48 nota_siguiente
+C 0x5C48 donde lee
+C 0x5C4B donde lee, byte alto
+L 0x5C4E lee_nota
+C 0x5C51 una orden
+C 0x5C54 periodos sueltos?
+C 0x5C5B el silencio no se transporta
+C 0x5C5D el transporte
+L 0x5C60 busca_periodo
+C 0x5C60 la tabla de notas
+C 0x5C69 el periodo de la nota
+C 0x5C6E el periodo, byte alto
+C 0x5C71 las marcas de la voz
+C 0x5C75 no se desliza
+C 0x5C77 la nota a la que se desliza
+C 0x5C79 el transporte
+C 0x5C85 el periodo al que se desliza
+C 0x5C8A byte alto
+L 0x5C8D lee_duracion
+C 0x5C90 el compas
+C 0x5C93 por el compas
+C 0x5C97 la duracion
+C 0x5C9A la duracion, byte alto
+C 0x5C9D la envolvente, desde el principio
+C 0x5C9E el paso de la envolvente
+C 0x5CA1 a cero; no se usa
+C 0x5CA5 donde lee
+C 0x5CA8 donde lee, byte alto
+C 0x5CAC los cuadros que lleva
+C 0x5CAF los cuadros, byte alto
+L 0x5CB3 periodo_suelto Primero el byte alto
+C 0x5CB3 el periodo, byte alto
+C 0x5CB8 el periodo de la nota
+C 0x5CBB las marcas de la voz
+C 0x5CBF no se desliza
+C 0x5CC1 el otro periodo
+C 0x5CC3 byte alto
+C 0x5CC8 el periodo al que se desliza
+L 0x5CCD orden_de_musica
+C 0x5CCD la vuelta, a mano
+C 0x5CD1 el numero de orden
+C 0x5CD3 la tabla
+L 0x5CE0 orden_hecha
+D 0x5CE4 0x5D0C ordenes_de_musica 80 nada; 81 y 82 volumen; 83 fin; 84 ruido; 85 envolvente; 86 salta; 87 se desliza; 88 ya no; 89 periodos sueltos; 8A ya no; 8B llama; 8C vuelve; 8D y 8E repite; 8F, 90, 91, 92 y 93, otros finales
+F 0x5CE4 w5
+L 0x5D0C fin_de_fondo
+C 0x5D0C bit 0: musica de fondo
+C 0x5D0F ya no hay musica de fondo
+L 0x5D14 fin_de_golpe
+C 0x5D14 bit 0: musica de fondo
+C 0x5D17 si debajo habia musica,
+C 0x5D1C sin ruido
+C 0x5D21 la tercera voz
+C 0x5D24 y que vuelva su tercer canal
+L 0x5D26 fin_de_golpe_2
+C 0x5D26 la septima voz
+C 0x5D29 que vuelva el ruido del publico
+L 0x5D2E fin_de_tocado
+C 0x5D2E la quinta voz
+C 0x5D31 que vuelvan las voces del publico
+C 0x5D33 la sexta voz
+L 0x5D38 fin
+C 0x5D3C la voz se para
+C 0x5D3F no vuelve al lector: directamente al bucle de voces
+C 0x5D41 los demas ya pueden sonar
+B 0x5D45 Igual que el anterior, byte a byte; ninguna musica usa la orden 0x93.
+L 0x5D45 fin_repetido
+C 0x5D49 las marcas de la voz
+C 0x5D4E bits 0 y 1: manda una musica
+L 0x5D52 orden_volumen
+C 0x5D53 el volumen
+L 0x5D57 orden_envolvente
+C 0x5D58 la envolvente
+L 0x5D5C orden_salta
+C 0x5D60 el lector suma uno
+L 0x5D62 orden_desliza
+C 0x5D62 las marcas de la voz
+L 0x5D66 orden_nada
+C 0x5D66 sin parametro
+L 0x5D68 orden_no_desliza
+C 0x5D68 las marcas de la voz
+L 0x5D6E orden_periodos
+C 0x5D6E las marcas de la voz
+L 0x5D74 orden_notas
+C 0x5D74 las marcas de la voz
+L 0x5D7A orden_llama
+C 0x5D7F la direccion de vuelta, en la propia ficha
+C 0x5D83 la pila
+C 0x5D86 la pila
+C 0x5D89 la pila
+L 0x5D95 orden_vuelve
+C 0x5D98 la pila
+C 0x5DA1 la pila
+C 0x5DA4 la pila
+L 0x5DA8 orden_repite
+C 0x5DAA cada bucle, su contador
+C 0x5DB5 ya habia empezado
+C 0x5DB8 la primera vez: cuantas
+L 0x5DB9 repite_cuenta
+C 0x5DBB aun quedan: salta
+L 0x5DC0 orden_ruido
+C 0x5DC0 ruido en el tercer canal
+L 0x5DC7 mezclador C al registro 7 del PSG
+L 0x5DD0 registro_del_canal C = el registro de la tabla HL que toca a la voz IX
+C 0x5DD0 el canal
+L 0x5DDB calla_la_voz
+L 0x5DE4 al_psg E al registro A, si la voz no esta tapada
+C 0x5DE4 bit 2: tapada
+L 0x5DE9 al_psg_ya
+C 0x5DEC la BIOS la deja abierta
+L 0x5DEE calla_todo
+C 0x5DEE la primera voz
+C 0x5DF1 la primera voz, un byte mas alla
+C 0x5DF4 las ocho voces
+C 0x5DFB los tres volumenes
+C 0x5DFD desde el registro 8
+L 0x5DFF calla_canal
+D 0x5E0A 0x5E84 tabla_de_notas periodos: el silencio y cinco octavas, de la 0x01 a la 0x3C
+F 0x5E0A w1,w12
+L 0x5E84 multiplica_sonido HL = H por E
+L 0x5E89 multiplica_sonido_bit
+L 0x5E8D multiplica_sonido_no
+L 0x5E90 divide_sonido A = HL entre E
+L 0x5E92 divide_sonido_bit
+L 0x5E9A divide_sonido_si
+L 0x5E9D divide_sonido_no
+B 0x5EA3 ===== LAS MUSICAS Y LOS SONIDOS =====
+B 0x5EA3 De cada uno, dos palabras: sus voces y sus envolventes. Cada voz: 14 bytes para la ficha; el 7 y el 8 dicen donde empieza lo que toca.
+D 0x5EA3 0x5EC2 tabla_de_sonidos el primer byte es cuantos hay
+F 0x5EA3 1,w5
+D 0x5EC2 0x5F53 musica_antes_del_combate
+F 0x5EC2 w2,1,w3,14,14,14,16
+D 0x5F53 0x6011 musica_victoria
+F 0x5F53 w2,1,w3,14,14,14,16
+D 0x6011 0x6058 sonido_campana
+F 0x6011 w2,1,w3,14,14,14,16
+D 0x6058 0x608E sonido_segundo
+F 0x6058 w2,1,w2,14,14,16
+D 0x608E 0x60D1 sonido_uno_de_la_cuenta
+F 0x608E w2,1,w3,14,14,14,16
+D 0x60D1 0x60F1 sonido_jab_1
+F 0x60D1 w2,1,w1,14,16
+D 0x60F1 0x6111 sonido_jab_2
+F 0x60F1 w2,1,w1,14,16
+D 0x6111 0x6155 sonido_tocado_2
+F 0x6111 w1,1,w2,14,14,16
+D 0x6155 0x6195 sonido_tocado_1
+F 0x6155 w1,1,w2,14,14,16
+D 0x6195 0x6298 sonido_publico
+F 0x6195 w2,1,w3,14,14,14,16
+D 0x6298 0x630A musica_derrota
+F 0x6298 w2,1,w3,14,14,14,16
+D 0x630A 0x632B sonido_directo_1
+F 0x630A w2,1,w1,14,16
+D 0x632B 0x6350 sonido_upper_1
+F 0x632B w2,1,w1,14,16
+D 0x6350 0x6371 sonido_directo_2
+F 0x6350 w2,1,w1,14,16
+D 0x6371 0x6397 sonido_upper_2
+F 0x6371 w2,1,w1,14,16
+B 0x6397 ===== LANZAR GOLPES =====
+L 0x6397 golpes
+C 0x6397 toca lanzar golpes?
+L 0x63A3 golpe_del_1
+C 0x63A3 los mandos del 1
+C 0x63A6 los del 1 en el cuadro anterior
+C 0x63A9 lo que se acaba de pulsar
+C 0x63AD lo que le queda al golpe del 1
+C 0x63B0 ya esta dando uno
+C 0x63B3 el boton de golpe
+C 0x63B7 lo que dura
+C 0x63BA lo que le queda al golpe del 1
+L 0x63BD cambia_el_1
+C 0x63BD el de cambiar
+C 0x63C0 que golpe tiene el 1
+L 0x63C7 golpe_del_2
+C 0x63C7 los del 2
+C 0x63CA los del 2 en el cuadro anterior
+C 0x63CD lo que se acaba de pulsar
+C 0x63D1 lo que le queda al golpe del 2
+C 0x63D4 ya esta dando uno
+C 0x63D7 el boton de golpe
+C 0x63DB lo que dura
+C 0x63DE lo que le queda al golpe del 2
+L 0x63E1 cambia_el_2
+C 0x63E1 el de cambiar
+C 0x63E4 que golpe tiene el 2
+L 0x63EB siguiente_golpe JAB, UPPER, STRAIGHT y otra vez
+L 0x63F2 siguiente_guarda
+L 0x63F4 recien_pulsadas A = las que estaban sueltas en (HL) y ahora no en (DE)
+C 0x63F7 a cero, pulsada
+L 0x63FA borra_el_1 Lona donde estaba, menos dos casillas de la segunda y la tercera fila
+C 0x63FA donde se pinto el 1
+C 0x63FD casi vacia
+L 0x6407 borra_el_2
+C 0x6407 donde se pinto el 2
+C 0x640A casi vacia
+B 0x6414 ===== EL DIBUJO QUE TOCA =====
+L 0x6414 postura_1
+C 0x6414 toca la postura del 1?
+C 0x6419 el 1, tocado
+C 0x641C le han dado: se queda como esta
+C 0x641E los mandos del 1
+C 0x6421 el estado del 1: bit 0 en el suelo, 1 fuera de combate, 7 guardia alta
+C 0x6424 la guardia, segun la tecla
+C 0x6427 lo que le queda al golpe del 1
+C 0x642B quieto
+C 0x642E dando
+L 0x6431 postura_2
+C 0x6431 toca la postura del 2?
+C 0x6436 el 2, tocado
+C 0x6439 le han dado: se queda como esta
+C 0x643B los del 2
+C 0x643E el estado del 2
+C 0x6441 la guardia, segun la tecla
+C 0x6444 lo que le queda al golpe del 2
+C 0x6448 quieto
+C 0x644B dando
+L 0x644E guardia Bit 7 del estado: 1, arriba; 0, abajo. Sirve para cubrirse y para pegar
+C 0x6450 tecla arriba
+L 0x6455 guardia_baja
+C 0x6457 tecla abajo
+B 0x645B Suelta: ocho bytes que hacen lo de 0x63F4 y se quedan solo con el boton de golpe. No la llama nadie: no hay call, jp, jr ni palabra que de esta direccion.
+L 0x645B golpe_recien_pulsado
+C 0x645F a cero, pulsada
+C 0x6460 el golpe
+L 0x6463 balancea_1
+C 0x6463 el estado del 1: bit 0 en el suelo, 1 fuera de combate, 7 guardia alta
+C 0x6466 la guardia
+C 0x6468 el vaiven del 1
+C 0x646D cuanto dura el vaiven del 1
+C 0x6471 media vuelta del vaiven
+C 0x6476 abajo
+L 0x647B balancea_1_b
+C 0x647B abajo, el otro dibujo
+L 0x6480 balancea_1_alta
+C 0x6480 cuanto dura el vaiven del 1
+C 0x6484 media vuelta del vaiven
+C 0x6489 arriba
+L 0x648E balancea_1_alta_b
+C 0x648E arriba, el otro
+L 0x6491 dibujo_1
+C 0x6491 el dibujo del 1
+L 0x6495 balancea_2
+C 0x6495 el estado del 2
+C 0x6498 la guardia
+C 0x649A el vaiven del 2
+C 0x649F cuanto dura el del 2
+C 0x64A3 media vuelta del vaiven
+C 0x64A8 abajo
+L 0x64AD balancea_2_b
+C 0x64AD abajo, el otro dibujo
+L 0x64B2 balancea_2_alta
+C 0x64B2 cuanto dura el del 2
+C 0x64B6 media vuelta del vaiven
+C 0x64BB arriba
+L 0x64C0 balancea_2_alta_b
+C 0x64C0 arriba, el otro
+L 0x64C3 dibujo_2
+C 0x64C3 el dibujo del 2
+B 0x64C6 ===== CARGAR EL DIBUJO DE CADA GOLPE =====
+B 0x64C6 Veinte casos escritos uno a uno: dos boxeadores, guardia alta o baja, y JAB, UPPER o STRAIGHT; los dos ultimos, en dos tiempos. Los dibujos van a los
+B 0x64C6 caracteres 0xC0-0xDF del 1 o 0xE0-0xFF del 2; el JAB solo trae medio cuerpo, 12 caracteres: las piernas son las de estar quieto.
+L 0x64C6 dibuja_golpe_1
+C 0x64C6 el estado del 1: bit 0 en el suelo, 1 fuera de combate, 7 guardia alta
+C 0x64CA que golpe tiene el 1
+C 0x64CD JAB
+C 0x64D1 UPPER; si no, STRAIGHT
+C 0x64D5 lo que dura un golpe del 1
+C 0x64D9 lo que le queda al golpe del 1
+C 0x64DC el primer cuadro
+C 0x64DF y la mitad
+C 0x64E3 la guardia
+L 0x64E7 directo_1_alto_llega
+C 0x64E7 el 1, a medio cambiar
+C 0x64EB mientras tanto, lona
+C 0x64EE los caracteres 0xC0 en adelante
+C 0x64F1 STRAIGHT del 1, arriba, al llegar
+C 0x64F4 24 caracteres
+C 0x64FA sus colores
+C 0x6506 el dibujo del 1
+C 0x6509 quita: el 1, a medio cambiar
+L 0x650E directo_1_bajo_llega
+C 0x650E el 1, a medio cambiar
+C 0x6512 mientras tanto, lona
+C 0x6515 los caracteres 0xC0 en adelante
+C 0x6518 STRAIGHT del 1, abajo, al llegar
+C 0x651B 24 caracteres
+C 0x6521 sus colores
+C 0x652D el dibujo del 1
+C 0x6530 quita: el 1, a medio cambiar
+L 0x6535 directo_1
+C 0x6535 la guardia
+L 0x6539 directo_1_alto_sale
+C 0x6539 el 1, a medio cambiar
+C 0x653D mientras tanto, lona
+C 0x6540 los caracteres 0xC0 en adelante
+C 0x6543 STRAIGHT del 1, arriba, al salir
+C 0x6546 32 caracteres
+C 0x654C sus colores
+C 0x6558 el dibujo del 1
+C 0x655B quita: el 1, a medio cambiar
+L 0x6560 directo_1_bajo_sale
+C 0x6560 el 1, a medio cambiar
+C 0x6564 mientras tanto, lona
+C 0x6567 los caracteres 0xC0 en adelante
+C 0x656A STRAIGHT del 1, abajo, al salir
+C 0x656D 32 caracteres
+C 0x6573 sus colores
+C 0x657F el dibujo del 1
+C 0x6582 quita: el 1, a medio cambiar
+L 0x6587 jab_1
+C 0x6587 lo que dura un golpe del 1
+C 0x658B lo que le queda al golpe del 1
+C 0x658E solo al salir
+C 0x6590 la guardia
+L 0x6594 jab_1_alto
+C 0x6594 el 1, a medio cambiar
+C 0x6598 mientras tanto, lona
+C 0x659B los caracteres 0xC0 en adelante
+C 0x659E JAB del 1, arriba
+C 0x65A1 12 caracteres
+C 0x65A7 sus colores
+C 0x65B3 el dibujo del 1
+C 0x65B6 quita: el 1, a medio cambiar
+L 0x65BB jab_1_bajo
+C 0x65BB el 1, a medio cambiar
+C 0x65BF mientras tanto, lona
+C 0x65C2 los caracteres 0xC0 en adelante
+C 0x65C5 JAB del 1, abajo
+C 0x65C8 12 caracteres
+C 0x65CE sus colores
+C 0x65DA el dibujo del 1
+C 0x65DD quita: el 1, a medio cambiar
+L 0x65E2 upper_1
+C 0x65E2 lo que dura un golpe del 1
+C 0x65E6 lo que le queda al golpe del 1
+C 0x65E9 el primer cuadro
+C 0x65EC y la mitad
+C 0x65F0 la guardia
+L 0x65F4 upper_1_alto_llega
+C 0x65F4 el 1, a medio cambiar
+C 0x65F8 mientras tanto, lona
+C 0x65FB los caracteres 0xC0 en adelante
+C 0x65FE UPPER del 1, arriba, al llegar
+C 0x6601 24 caracteres
+C 0x6607 sus colores
+C 0x6613 el dibujo del 1
+C 0x6616 quita: el 1, a medio cambiar
+L 0x661B upper_1_bajo_llega
+C 0x661B el 1, a medio cambiar
+C 0x661F mientras tanto, lona
+C 0x6622 los caracteres 0xC0 en adelante
+C 0x6625 UPPER del 1, abajo, al llegar
+C 0x6628 24 caracteres
+C 0x662E sus colores
+C 0x663A el dibujo del 1
+C 0x663D quita: el 1, a medio cambiar
+L 0x6642 upper_1_sale
+C 0x6642 la guardia
+L 0x6646 upper_1_alto_sale
+C 0x6646 el 1, a medio cambiar
+C 0x664A mientras tanto, lona
+C 0x664D los caracteres 0xC0 en adelante
+C 0x6650 UPPER del 1, arriba, al salir
+C 0x6653 32 caracteres
+C 0x6659 sus colores
+C 0x6665 el dibujo del 1
+C 0x6668 quita: el 1, a medio cambiar
+L 0x666D upper_1_bajo_sale
+C 0x666D el 1, a medio cambiar
+C 0x6671 mientras tanto, lona
+C 0x6674 los caracteres 0xC0 en adelante
+C 0x6677 UPPER del 1, abajo, al salir
+C 0x667A 32 caracteres
+C 0x6680 sus colores
+C 0x668C el dibujo del 1
+C 0x668F quita: el 1, a medio cambiar
+L 0x6694 dibuja_golpe_2
+C 0x6694 el estado del 2
+C 0x6698 que golpe tiene el 2
+C 0x669C JAB
+C 0x66A0 UPPER; si no, STRAIGHT
+C 0x66A3 lo que dura un golpe del 2
+C 0x66A7 lo que le queda al golpe del 2
+C 0x66AA el primer cuadro
+C 0x66AD y la mitad
+C 0x66B1 la guardia
+L 0x66B5 directo_2_alto_llega
+C 0x66B5 el 2, a medio cambiar
+C 0x66B9 mientras tanto, lona
+C 0x66BC los caracteres 0xE0 en adelante
+C 0x66BF STRAIGHT del 2, arriba, al llegar
+C 0x66C2 24 caracteres
+C 0x66C8 sus colores
+C 0x66D4 el dibujo del 2
+C 0x66D7 quita: el 2, a medio cambiar
+L 0x66DC directo_2_bajo_llega
+C 0x66DC el 2, a medio cambiar
+C 0x66E0 mientras tanto, lona
+C 0x66E3 los caracteres 0xE0 en adelante
+C 0x66E6 STRAIGHT del 2, abajo, al llegar
+C 0x66E9 24 caracteres
+C 0x66EF sus colores
+C 0x66FB el dibujo del 2
+C 0x66FE quita: el 2, a medio cambiar
+L 0x6703 directo_2
+C 0x6703 la guardia
+L 0x6707 directo_2_alto_sale
+C 0x6707 el 2, a medio cambiar
+C 0x670B mientras tanto, lona
+C 0x670E los caracteres 0xE0 en adelante
+C 0x6711 STRAIGHT del 2, arriba, al salir
+C 0x6714 32 caracteres
+C 0x671A sus colores
+C 0x6726 el dibujo del 2
+C 0x6729 quita: el 2, a medio cambiar
+L 0x672E directo_2_bajo_sale
+C 0x672E el 2, a medio cambiar
+C 0x6732 mientras tanto, lona
+C 0x6735 los caracteres 0xE0 en adelante
+C 0x6738 STRAIGHT del 2, abajo, al salir
+C 0x673B 32 caracteres
+C 0x6741 sus colores
+C 0x674D el dibujo del 2
+C 0x6750 quita: el 2, a medio cambiar
+L 0x6755 jab_2
+C 0x6755 lo que dura un golpe del 2
+C 0x6759 lo que le queda al golpe del 2
+C 0x675C solo al salir
+C 0x675E la guardia
+L 0x6762 jab_2_alto
+C 0x6762 el 2, a medio cambiar
+C 0x6766 mientras tanto, lona
+C 0x6769 los caracteres 0xE0 en adelante
+C 0x676C JAB del 2, arriba
+C 0x676F 12 caracteres
+C 0x6775 sus colores
+C 0x6781 el dibujo del 2
+C 0x6784 quita: el 2, a medio cambiar
+L 0x6789 jab_2_bajo
+C 0x6789 el 2, a medio cambiar
+C 0x678D mientras tanto, lona
+C 0x6790 los caracteres 0xE0 en adelante
+C 0x6793 JAB del 2, abajo
+C 0x6796 12 caracteres
+C 0x679C sus colores
+C 0x67A8 el dibujo del 2
+C 0x67AB quita: el 2, a medio cambiar
+L 0x67B0 upper_2
+C 0x67B0 lo que dura un golpe del 2
+C 0x67B4 lo que le queda al golpe del 2
+C 0x67B7 el primer cuadro
+C 0x67BA y la mitad
+C 0x67BE la guardia
+L 0x67C2 upper_2_alto_llega
+C 0x67C2 el 2, a medio cambiar
+C 0x67C6 mientras tanto, lona
+C 0x67C9 los caracteres 0xE0 en adelante
+C 0x67CC UPPER del 2, arriba, al llegar
+C 0x67CF 24 caracteres
+C 0x67D5 sus colores
+C 0x67E1 el dibujo del 2
+C 0x67E4 quita: el 2, a medio cambiar
+L 0x67E9 upper_2_bajo_llega
+C 0x67E9 el 2, a medio cambiar
+C 0x67ED mientras tanto, lona
+C 0x67F0 los caracteres 0xE0 en adelante
+C 0x67F3 UPPER del 2, abajo, al llegar
+C 0x67F6 24 caracteres
+C 0x67FC sus colores
+C 0x6808 el dibujo del 2
+C 0x680B quita: el 2, a medio cambiar
+L 0x6810 upper_2_sale
+C 0x6810 la guardia
+L 0x6814 upper_2_alto_sale
+C 0x6814 el 2, a medio cambiar
+C 0x6818 mientras tanto, lona
+C 0x681B los caracteres 0xE0 en adelante
+C 0x681E UPPER del 2, arriba, al salir
+C 0x6821 32 caracteres
+C 0x6827 sus colores
+C 0x6833 el dibujo del 2
+C 0x6836 quita: el 2, a medio cambiar
+L 0x683B upper_2_bajo_sale
+C 0x683B el 2, a medio cambiar
+C 0x683F mientras tanto, lona
+C 0x6842 los caracteres 0xE0 en adelante
+C 0x6845 UPPER del 2, abajo, al salir
+C 0x6848 32 caracteres
+C 0x684E sus colores
+C 0x685A el dibujo del 2
+C 0x685D quita: el 2, a medio cambiar
+B 0x6862 ===== QUIEN DA A QUIEN =====
+B 0x6862 El golpe llega a la mitad de lo que dura, si estan a tiro. Si el otro no esta pegando y tiene la guardia a la misma altura, lo para. Si llega: quita energia y
+B 0x6862 aguante, empuja ocho puntos, corta lo que estuviera haciendo y lo deja 30 cuadros tocado.
+L 0x6862 mira_golpes
+C 0x6862 toca mirar si dan?
+C 0x6867 las distancias
+C 0x686A a tiro de STRAIGHT solo
+C 0x686F lejos
+C 0x6874 el del 1
+C 0x6877 y el del 2
+L 0x687A media_distancia
+C 0x687A que golpe tiene el 1
+C 0x687F la vuelta, a mano
+C 0x6883 el STRAIGHT llega
+C 0x6886 los otros se quedan cortos
+C 0x6889 la energia del 1
+C 0x688C que golpe tiene el 1
+C 0x688F al trozo comun de fallar
+L 0x6891 media_distancia_2
+C 0x6891 que golpe tiene el 2
+C 0x6896 el STRAIGHT llega
+L 0x689B golpes_al_aire
+C 0x689B lo que le queda al golpe del 1
+C 0x689E la energia del 1
+C 0x68A1 que golpe tiene el 1
+L 0x68A7 golpe_al_aire_2
+C 0x68A7 lo que le queda al golpe del 2
+C 0x68AA la energia del 2
+C 0x68AD que golpe tiene el 2
+L 0x68B0 cansa_fallar Al acabar un golpe que no ha llegado: 2 de energia el JAB, 4 los otros
+C 0x68B0 el ultimo cuadro
+C 0x68BA uno largo
+L 0x68BC cansa_dos
+C 0x68BE nunca por debajo de 8
+L 0x68C4 cansa_guarda
+L 0x68C6 pega_el_1
+C 0x68C6 lo que dura un golpe del 1
+C 0x68C9 la mitad
+C 0x68CC lo que le queda al golpe del 1
+C 0x68CF no es el momento
+C 0x68D1 lo que le queda al golpe del 2
+C 0x68D4 si el 2 esta pegando, no se cubre
+L 0x68D9 pega_1_cubierto
+C 0x68DC la misma altura: parado
+L 0x68DD acierta_el_1
+C 0x68DD que golpe tiene el 1
+C 0x68E1 aguante que quita el JAB
+C 0x68E4 y energia
+C 0x68EA lo mismo del UPPER
+C 0x68ED energia que quita el UPPER del 1
+C 0x68F2 lo mismo del STRAIGHT
+C 0x68F5 energia que quita el STRAIGHT del 1
+L 0x68F8 cobra_el_2
+C 0x68F8 la energia del 1
+C 0x68FB pegar tambien cansa: 2
+C 0x68FF nunca por debajo de 8
+L 0x6904 cobra_2_aguante
+C 0x6904 la energia del 1
+C 0x6907 el aguante del 2
+C 0x690A menos aguante
+C 0x690B el aguante del 2
+C 0x690F la energia del 2
+C 0x6912 menos energia
+C 0x6913 la energia del 2
+C 0x6918 nunca por debajo de 8
+L 0x691D cobra_2_empuja
+C 0x691D la energia del 2
+C 0x6920 x del 2
+C 0x6923 ocho puntos a la derecha
+C 0x6928 30 cuadros tocado
+C 0x692A el 2, tocado
+C 0x692D la cara de encajar
+C 0x6930 cae?
+L 0x6933 pega_el_2
+C 0x6933 lo que dura un golpe del 2
+C 0x6936 la mitad
+C 0x6939 lo que le queda al golpe del 2
+C 0x693C no es el momento
+C 0x693E lo que le queda al golpe del 1
+C 0x6941 si el 1 esta pegando, no se cubre
+L 0x6946 pega_2_cubierto
+C 0x6949 la misma altura: parado
+L 0x694A acierta_el_2
+C 0x694A que golpe tiene el 2
+C 0x694E aguante que quita el JAB
+C 0x6951 y energia
+C 0x6957 lo mismo del UPPER
+C 0x695A energia que quita el UPPER del 2
+C 0x695F lo mismo del STRAIGHT
+C 0x6962 energia que quita el STRAIGHT del 2
+L 0x6965 cobra_el_1
+C 0x6965 la energia del 2
+C 0x6968 pegar tambien cansa: 2
+C 0x696C nunca por debajo de 8
+L 0x6971 cobra_1_aguante
+C 0x6971 la energia del 2
+C 0x6974 el aguante del 1
+C 0x6977 menos aguante
+C 0x6978 el aguante del 1
+C 0x697C la energia del 1
+C 0x697F menos energia
+C 0x6980 la energia del 1
+C 0x6985 nunca por debajo de 8
+L 0x698A cobra_1_empuja
+C 0x698A la energia del 1
+C 0x698D x del 1
+C 0x6990 ocho puntos a la izquierda
+C 0x6995 30 cuadros tocado
+C 0x6997 el 1, tocado
+C 0x699A la cara de encajar
+C 0x699D las caidas del 1 en el asalto
+C 0x69A1 el aguante del 1
+C 0x69A4 la energia del 1
+C 0x69A7 el estado del 1: bit 0 en el suelo, 1 fuera de combate, 7 guardia alta
+L 0x69AD cae_el_segundo
+C 0x69AD las caidas del 2
+C 0x69B1 el aguante del 2
+C 0x69B4 la energia del 2
+C 0x69B7 el estado del 2
+L 0x69BA mira_si_cae Con menos de 40 de energia y el aguante a cero, al suelo
+C 0x69BA el aguante no baja de cero
+L 0x69C0 mira_si_cae_2
+C 0x69C1 con 40 o mas no se cae nadie
+C 0x69C6 le queda aguante
+C 0x69C8 en el suelo
+C 0x69CB una caida mas en este asalto
+C 0x69CC empieza la cuenta
+L 0x69D1 misma_altura Z si las dos guardias estan a la misma altura
+C 0x69D1 el estado del 1: bit 0 en el suelo, 1 fuera de combate, 7 guardia alta
+C 0x69D4 el estado del 2
+L 0x69DB empuja Mueve (HL) tanto como C, entre los dos rincones
+C 0x69DD el de la izquierda
+C 0x69E1 (dos puntos mas alla del 0x14 de siempre)
+L 0x69E5 empuja_derecha
+C 0x69E5 el de la derecha
+L 0x69EB empuja_guarda
+L 0x69ED encaja_el_1
+C 0x69F0 el dibujo de encajar
+C 0x69FC sus colores
+C 0x6A05 el dibujo del 1
+C 0x6A08 y se le corta el golpe
+L 0x6A0E encaja_el_2
+C 0x6A11 el dibujo de encajar
+C 0x6A1D sus colores
+C 0x6A26 el dibujo del 2
+C 0x6A29 y se le corta el golpe
+B 0x6A2F ===== TECLADO Y MANDOS =====
+B 0x6A2F El 1: flechas, espacio (golpe) y GRAPH (cambiar de golpe), o el mando del puerto 1. El 2: E, X, S, F, TAB y CTRL, o el mando del puerto 2.
+L 0x6A2F lee_mandos
+C 0x6A2F toca los mandos?
+C 0x6A34 nadie escribe en 0xE002: siempre cero
+C 0x6A3B el 1 esta dando o tocado
+C 0x6A42 el 2 esta dando o tocado
+C 0x6A49 el estado del 1: bit 0 en el suelo, 1 fuera de combate, 7 guardia alta
+C 0x6A4C el estado del 2
+C 0x6A50 si hay uno en el suelo...
+C 0x6A53 ...todo suelto menos el boton de cambiar. No se ha visto ejecutar: con alguien en el suelo 0x4483 ya ha apagado esta rutina
+C 0x6A56 los mandos del 1
+C 0x6A5C los del 2
+L 0x6A60 lee_el_1
+C 0x6A62 nada pulsado
+C 0x6A64 fila 8: flechas y espacio
+C 0x6A69 arriba
+L 0x6A6F lee_1_abajo
+C 0x6A6F abajo
+L 0x6A75 lee_1_derecha
+C 0x6A75 derecha
+L 0x6A7B lee_1_izquierda
+C 0x6A7B izquierda
+L 0x6A81 lee_1_golpe
+C 0x6A81 espacio: golpe
+L 0x6A87 lee_1_cambio
+C 0x6A87 fila 6
+C 0x6A8C GRAPH: cambiar de golpe
+L 0x6A92 lee_1_mando
+C 0x6A92 el mando da los mismos bits
+C 0x6A97 vale cualquiera de los dos
+C 0x6A98 los mandos del 1
+L 0x6A9E lee_el_2
+C 0x6AA0 nada pulsado
+C 0x6AA2 fila 3
+C 0x6AA7 E: arriba
+L 0x6AAD lee_2_derecha
+C 0x6AAD F: derecha
+L 0x6AB3 lee_2_abajo
+C 0x6AB3 fila 5
+C 0x6AB8 X: abajo
+L 0x6ABE lee_2_izquierda
+C 0x6ABE S: izquierda
+L 0x6AC4 lee_2_golpe
+C 0x6AC4 fila 7
+C 0x6AC9 TAB: golpe
+L 0x6ACF lee_2_cambio
+C 0x6ACF fila 6
+C 0x6AD4 CTRL: cambiar de golpe
+L 0x6ADA lee_2_mando
+C 0x6ADD vale cualquiera de los dos
+C 0x6AE0 los del 2
+L 0x6AE6 mando_2
+C 0x6AE8 bit 6: el puerto 2
+C 0x6AED lo que hay en el puerto
+L 0x6AF3 mando_1
+C 0x6AF5 el puerto 1
+C 0x6AFA lo que hay en el puerto
+B 0x6B00 Espera a que 0xE002 valga cero, sin hacer nada mas. Como nadie la escribe, no se entra nunca: parece un freno para probar el juego (suposicion).
+L 0x6B00 freno
+C 0x6B00 el freno
+B 0x6B07 ===== EL TITULO Y EL MENU DE NIVELES =====
+L 0x6B07 pinta_titulo
+C 0x6B07 CHAMPION BOXING, cinco filas de 17
+C 0x6B16 1 PLAY PUSH "1" KEY
+C 0x6B22 2 PLAY PUSH "2" KEY
+C 0x6B2E ORIGINAL GAME:(C) SEGA 1984
+C 0x6B3A REPROGRAMMED GAME:(C) SEGA 1985
+L 0x6B44 menu_de_niveles
+C 0x6B44 los dibujos
+C 0x6B47 y los de los caidos
+C 0x6B4A si: el publico
+C 0x6B4E el publico
+C 0x6B51 la lona
+C 0x6B54 el 1, de rodillas
+C 0x6B60 el 2, de rodillas
+C 0x6B6C que elija
+C 0x6B6F y a 0xE280 los ajustes de ese nivel
+L 0x6B72 elige_nivel
+C 0x6B75 SELECT LEVEL
+C 0x6B81 LEVEL 1
+C 0x6B8D LEVEL 2
+C 0x6B96 LEVEL 3
+C 0x6B9F LEVEL 4
+C 0x6BA8 LEVEL 5
+C 0x6BAE un respiro: que se suelte la tecla
+C 0x6BB6 los mandos del 1
+C 0x6BB9 la flecha, en el primero
+C 0x6BBF el caracter de la flecha
+C 0x6BC6 el nivel
+C 0x6BC9 el arbitro cambia de postura cada 24 cuadros
+C 0x6BCB los cuadros del segundo
+C 0x6BCE y el publico cada 16
+C 0x6BD0 lo que falta para que se mueva
+L 0x6BD3 menu_cuadro
+C 0x6BD4 los modos
+C 0x6BD7 bit 6: que la interrupcion no pinte
+C 0x6BDA el puerto del VDP, segun la BIOS
+C 0x6BDD el de los registros
+C 0x6BDF la copia del registro 1
+C 0x6BE2 abre la interrupcion de cuadro
+C 0x6BE7 el valor
+C 0x6BE9 en el registro 1
+C 0x6BF0 el puerto del VDP, segun la BIOS
+C 0x6BF3 el de los registros
+C 0x6BF5 la copia del registro 1
+C 0x6BF8 cierra la interrupcion de cuadro
+C 0x6BFD el valor
+C 0x6BFF en el registro 1
+C 0x6C03 los cuadros del segundo
+C 0x6C0B la postura del arbitro, a suertes: 50 de 256 cada una y la quinta, 56
+C 0x6C10 los brazos abajo
+C 0x6C17 arriba
+C 0x6C1E arriba y la boca abierta
+C 0x6C25 abajo el de la izquierda
+C 0x6C2A abajo el de la derecha
+L 0x6C2D menu_arbitro
+L 0x6C36 menu_publico
+C 0x6C36 lo que falta para que se mueva
+C 0x6C3E si: el publico
+L 0x6C45 menu_teclas
+C 0x6C4C los mandos del 1
+C 0x6C50 golpe o cambio: elegido
+C 0x6C53 los del 1 en el cuadro anterior
+C 0x6C57 los mandos del 1
+C 0x6C5A los del 1 en el cuadro anterior
+C 0x6C5D arriba, recien pulsada
+C 0x6C61 si
+C 0x6C65 32 casillas atras: la fila de encima
+C 0x6C69 el nivel
+L 0x6C6F menu_abajo
+C 0x6C6F abajo, recien pulsada
+C 0x6C79 una fila de pantalla
+C 0x6C7D el nivel
+L 0x6C81 menu_mueve
+C 0x6C82 borra la flecha
+C 0x6C8C pasado el 5
+C 0x6C91 o antes del 1
+C 0x6C93 el nivel
+L 0x6C97 menu_flecha
+C 0x6C9F el ruidito
+C 0x6CA1 el sonido pedido
+L 0x6CA7 menu_al_primero
+L 0x6CAE menu_al_ultimo
+L 0x6CB3 menu_nivel_nuevo
+C 0x6CB3 el nivel
+L 0x6CB8 espera_bc
+B 0x6CBF ===== LOS AJUSTES DEL NIVEL =====
+L 0x6CBF carga_nivel Copia a 0xE280 los 26 bytes del nivel 0xE061
+C 0x6CBF el nivel
+C 0x6CC3 la tabla
+C 0x6CC6 26 por nivel
+L 0x6CC9 busca_nivel
+C 0x6CCD el 1 es el primero: uno de menos
+C 0x6CD1 lo que dura un golpe del 1
+B 0x6CD7 ===== LOS TEXTOS =====
+B 0x6CD7 Cifras de 0x00 a 0x09, letras desde 0x11 (la A), 0x2B el signo de copyright, 0x2C los dos puntos y 0x2F el espacio. Donde iria la Z (0x2A) hay unas comillas.
+D 0x6CD7 0x6CEB texto_un_jugador 1 PLAY  PUSH "1" KEY
+D 0x6CEB 0x6CFF texto_dos_jugadores 2 PLAY  PUSH "2" KEY
+D 0x6CFF 0x6D18 texto_original ORIGINAL GAME:(C) SEGA 1984
+F 0x6CFF 25
+D 0x6D18 0x6D35 texto_version REPROGRAMMED GAME:(C) SEGA 1985
+F 0x6D18 29
+D 0x6D35 0x6D4D texto_golpes "  JAB   ", " UPPER  " y "STRAIGHT"
+F 0x6D35 8
+D 0x6D4D 0x6D53 texto_sin_uso "ROUND ": ninguna instruccion lo pide; el "ROUND" que se ve es el del marcador (0xB64B)
+D 0x6D53 0x6D5F texto_elige SELECT LEVEL
+D 0x6D5F 0x6D67 texto_nivel_1 LEVEL 1
+D 0x6D67 0x6D6F texto_nivel_2 LEVEL 2
+D 0x6D6F 0x6D77 texto_nivel_3 LEVEL 3
+D 0x6D77 0x6D7F texto_nivel_4 LEVEL 4
+D 0x6D7F 0x6D87 texto_nivel_5 LEVEL 5
+D 0x6D87 0x6D8C texto_pausa PAUSE
+D 0x6D8C 0x6D91 suelo_de_pausa cinco casillas de suelo, para borrarla
+D 0x6D91 0x6D94 texto_cpu CPU, encima del 2UP cuando lo lleva el programa
+B 0x6D94 ===== LOS DIBUJOS =====
+B 0x6D94 Caracteres de 8 bytes, y sus colores aparte, en el mismo orden (medio byte la tinta, medio el fondo): en SCREEN 2 cada linea de 8 puntos tiene los suyos.
+D 0x6D94 0x735C dibujos_letras 185 caracteres: letras, numeros de la cuenta, campana, publico, CHAMPION y BOXING
+F 0x6D94 8
+D 0x735C 0x795C dibujos_ring 192 caracteres: cuerdas, arbitro y boxeadores de pie
+F 0x735C 8
+D 0x795C 0x7DD4 dibujos_caidos 143 caracteres
+F 0x795C 8
+D 0x7DD4 0x7FD4 dibujos_ganadores 64 caracteres
+F 0x7DD4 8
+D 0x7FD4 0x8034 golpe_1_jab_abajo 12 caracteres
+F 0x7FD4 8
+D 0x8034 0x8134 golpe_1_upper_abajo_sale 32 caracteres
+F 0x8034 8
+D 0x8134 0x81F4 golpe_1_upper_abajo_llega 24 caracteres
+F 0x8134 8
+D 0x81F4 0x82F4 golpe_1_directo_abajo_sale 32 caracteres
+F 0x81F4 8
+D 0x82F4 0x83B4 golpe_1_directo_abajo_llega 24 caracteres
+F 0x82F4 8
+D 0x83B4 0x8414 golpe_1_jab_arriba 12 caracteres
+F 0x83B4 8
+D 0x8414 0x8474 dibujos_sin_uso 12 caracteres: otras piernas para el JAB del 1; ninguna direccion de carga las alcanza
+F 0x8414 8
+D 0x8474 0x8574 golpe_1_upper_arriba_sale 32 caracteres
+F 0x8474 8
+D 0x8574 0x8634 golpe_1_upper_arriba_llega 24 caracteres
+F 0x8574 8
+D 0x8634 0x8734 golpe_1_directo_arriba_sale 32 caracteres
+F 0x8634 8
+D 0x8734 0x87F4 golpe_1_directo_arriba_llega 24 caracteres
+F 0x8734 8
+D 0x87F4 0x8854 golpe_2_jab_abajo 12 caracteres
+F 0x87F4 8
+D 0x8854 0x8954 golpe_2_upper_abajo_sale 32 caracteres
+F 0x8854 8
+D 0x8954 0x8A14 golpe_2_upper_abajo_llega 24 caracteres
+F 0x8954 8
+D 0x8A14 0x8B14 golpe_2_directo_abajo_sale 32 caracteres
+F 0x8A14 8
+D 0x8B14 0x8BD4 golpe_2_directo_abajo_llega 24 caracteres
+F 0x8B14 8
+D 0x8BD4 0x8C34 golpe_2_jab_arriba 12 caracteres
+F 0x8BD4 8
+D 0x8C34 0x8D34 golpe_2_upper_arriba_sale 32 caracteres
+F 0x8C34 8
+D 0x8D34 0x8DF4 golpe_2_upper_arriba_llega 24 caracteres
+F 0x8D34 8
+D 0x8DF4 0x8EF4 golpe_2_directo_arriba_sale 32 caracteres
+F 0x8DF4 8
+D 0x8EF4 0x8FB4 golpe_2_directo_arriba_llega 24 caracteres
+F 0x8EF4 8
+D 0x8FB4 0x90B4 encaja_1 32 caracteres
+F 0x8FB4 8
+D 0x90B4 0x91B4 encaja_2 32 caracteres
+F 0x90B4 8
+D 0x91B4 0x931C colores_campana_y_publico los de los caracteres 0x4F a 0x7B
+F 0x91B4 8
+D 0x931C 0x991C colores_ring 
+F 0x931C 8
+D 0x991C 0x9D94 colores_caidos 
+F 0x991C 8
+D 0x9D94 0x9F94 colores_ganadores 
+F 0x9D94 8
+D 0x9F94 0x9FF4 colores_golpe_1_jab_abajo 
+F 0x9F94 8
+D 0x9FF4 0xA0F4 colores_golpe_1_upper_abajo_sale 
+F 0x9FF4 8
+D 0xA0F4 0xA1B4 colores_golpe_1_upper_abajo_llega 
+F 0xA0F4 8
+D 0xA1B4 0xA2B4 colores_golpe_1_directo_abajo_sale 
+F 0xA1B4 8
+D 0xA2B4 0xA374 colores_golpe_1_directo_abajo_llega 
+F 0xA2B4 8
+D 0xA374 0xA3D4 colores_golpe_1_jab_arriba 
+F 0xA374 8
+D 0xA3D4 0xA434 colores_sin_uso 
+F 0xA3D4 8
+D 0xA434 0xA534 colores_golpe_1_upper_arriba_sale 
+F 0xA434 8
+D 0xA534 0xA5F4 colores_golpe_1_upper_arriba_llega 
+F 0xA534 8
+D 0xA5F4 0xA6F4 colores_golpe_1_directo_arriba_sale 
+F 0xA5F4 8
+D 0xA6F4 0xA7B4 colores_golpe_1_directo_arriba_llega 
+F 0xA6F4 8
+D 0xA7B4 0xA8B4 colores_encaja_1 
+F 0xA7B4 8
+D 0xA8B4 0xA914 colores_golpe_2_jab_abajo 
+F 0xA8B4 8
+D 0xA914 0xAA14 colores_golpe_2_upper_abajo_sale 
+F 0xA914 8
+D 0xAA14 0xAAD4 colores_golpe_2_upper_abajo_llega 
+F 0xAA14 8
+D 0xAAD4 0xABD4 colores_golpe_2_directo_abajo_sale 
+F 0xAAD4 8
+D 0xABD4 0xAC94 colores_golpe_2_directo_abajo_llega 
+F 0xABD4 8
+D 0xAC94 0xACF4 colores_golpe_2_jab_arriba 
+F 0xAC94 8
+D 0xACF4 0xADF4 colores_golpe_2_upper_arriba_sale 
+F 0xACF4 8
+D 0xADF4 0xAEB4 colores_golpe_2_upper_arriba_llega 
+F 0xADF4 8
+D 0xAEB4 0xAFB4 colores_golpe_2_directo_arriba_sale 
+F 0xAEB4 8
+D 0xAFB4 0xB074 colores_golpe_2_directo_arriba_llega 
+F 0xAFB4 8
+D 0xB074 0xB174 colores_encaja_2 
+F 0xB074 8
+B 0xB174 ===== COMO SE MONTAN: CASILLAS =====
+B 0xB174 Trozos de la tabla de nombres, fila a fila: que caracter va en cada casilla.
+D 0xB174 0xB19C numeros_de_la_cuenta del 1 al 10, dos por dos
+F 0xB174 4
+D 0xB19C 0xB1A0 suelo_sin_numero 
+F 0xB19C 2
+D 0xB1A0 0xB1AC campana_quieta_dib dos filas de seis
+F 0xB1A0 6
+D 0xB1AC 0xB1B8 campana_golpe_dib el mazo encima
+F 0xB1AC 6
+D 0xB1B8 0xB1C4 campana_vibra_dib 
+F 0xB1B8 6
+D 0xB1C4 0xB1DC borra_de_pie ocho filas de tres
+F 0xB1C4 3
+D 0xB1DC 0xB1FC borra_boxeador ocho filas de cuatro
+F 0xB1DC 4
+D 0xB1FC 0xB21C casi_borra_boxeador lo mismo, con cuatro casillas sin cuerdas; se pone donde estaba el boxeador mientras se cargan los dibujos de un golpe
+F 0xB1FC 4
+D 0xB21C 0xB23C quieto_1_abajo_a ocho filas de cuatro
+F 0xB21C 4
+D 0xB23C 0xB25C quieto_1_abajo_b ocho filas de cuatro
+F 0xB23C 4
+D 0xB25C 0xB27C quieto_1_arriba_a ocho filas de cuatro
+F 0xB25C 4
+D 0xB27C 0xB29C quieto_1_arriba_b ocho filas de cuatro
+F 0xB27C 4
+D 0xB29C 0xB2BC quieto_2_abajo_a ocho filas de cuatro
+F 0xB29C 4
+D 0xB2BC 0xB2DC quieto_2_abajo_b ocho filas de cuatro
+F 0xB2BC 4
+D 0xB2DC 0xB2FC quieto_2_arriba_a ocho filas de cuatro
+F 0xB2DC 4
+D 0xB2FC 0xB31C quieto_2_arriba_b ocho filas de cuatro
+F 0xB2FC 4
+D 0xB31C 0xB33C golpe_1_entero ocho filas de cuatro
+F 0xB31C 4
+D 0xB33C 0xB35C golpe_1_estrecho ocho filas de cuatro
+F 0xB33C 4
+D 0xB35C 0xB37C golpe_1_jab ocho filas de cuatro
+F 0xB35C 4
+D 0xB37C 0xB39C golpe_2_entero ocho filas de cuatro
+F 0xB37C 4
+D 0xB39C 0xB3BC golpe_2_estrecho ocho filas de cuatro
+F 0xB39C 4
+D 0xB3BC 0xB3DC golpe_2_jab ocho filas de cuatro
+F 0xB3BC 4
+D 0xB3DC 0xB3F4 caido_1_tumbado tres filas de ocho
+F 0xB3DC 8
+D 0xB3F4 0xB412 caido_1_rodillas seis filas de cinco
+F 0xB3F4 5
+D 0xB412 0xB42A caido_1_de_pie ocho filas de tres
+F 0xB412 3
+D 0xB42A 0xB442 caido_2_tumbado tres filas de ocho
+F 0xB42A 8
+D 0xB442 0xB460 caido_2_rodillas seis filas de cinco
+F 0xB442 5
+D 0xB460 0xB478 caido_2_de_pie ocho filas de tres
+F 0xB460 3
+D 0xB478 0xB490 borra_tumbado tres filas de ocho
+F 0xB478 8
+D 0xB490 0xB4AE borra_rodillas seis filas de cinco
+F 0xB490 5
+D 0xB4AE 0xB4BA publico_a tres filas de cuatro
+F 0xB4AE 4
+D 0xB4BA 0xB4C6 publico_b tres filas de cuatro
+F 0xB4BA 4
+D 0xB4C6 0xB4EE sin_arbitro ocho filas de cinco
+F 0xB4C6 5
+D 0xB4EE 0xB516 arbitro_brazos_abajo ocho filas de cinco
+F 0xB4EE 5
+D 0xB516 0xB53E arbitro_brazos_arriba ocho filas de cinco
+F 0xB516 5
+D 0xB53E 0xB566 arbitro_grita ocho filas de cinco
+F 0xB53E 5
+D 0xB566 0xB58E arbitro_brazo_derecho ocho filas de cinco
+F 0xB566 5
+D 0xB58E 0xB5B6 arbitro_brazo_izquierdo ocho filas de cinco
+F 0xB58E 5
+D 0xB5B6 0xB5D6 gana_1 ocho filas de cuatro
+F 0xB5B6 4
+D 0xB5D6 0xB5F6 gana_2 ocho filas de cuatro
+F 0xB5D6 4
+D 0xB5F6 0xB64B titulo_casillas CHAMPION BOXING, cinco filas de 17
+F 0xB5F6 17
+D 0xB64B 0xB66B marcador_casillas 1UP  LEVEL ROUND TIME  2UP
+F 0xB64B 32
+D 0xB66B 0xB76B ring_casillas ocho filas enteras
+F 0xB66B 32
+B 0xB76B ===== LOS SPRITES =====
+D 0xB76B 0xBD6B sprites_guantes 48 dibujos de 16x16: dos boxeadores, abajo y arriba, tres golpes, cuatro por golpe
+F 0xB76B 16
+D 0xBD6B 0xBEEB sprites_pinguino 12: dos pasos y de frente
+F 0xBD6B 16
+D 0xBEEB 0xBF2B sprites_cartel 2: las letras K.O. y el cartel
+F 0xBEEB 16
+D 0xBF2B 0xC000 relleno_final 213 bytes a 0xFF

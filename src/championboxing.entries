@@ -1,0 +1,8 @@
+# Puntos de entrada que el trazado NO puede deducir solo.
+0x4010   # INIT
+0x41F3   # rutina de cada cuadro: 0x403A la pone en H.KEYI (0xFD9A)
+!tabla 0x5941 15  # arranque de cada sonido 0x81-0x8F (0x591F-0x5931: jp (hl))
+!tabla 0x5CE4 20  # ordenes de musica 0x80-0x93 (0x5CCD-0x5CDF: jp (hl))
+0x5CE0   # vuelta de las ordenes de musica: 0x5CCD la mete en la pila
+0x6891   # vuelta del golpe directo: 0x687F la mete en la pila
+0x645B   # suelta: nadie la llama (se busco en call, jp, jr y palabras de tabla)
