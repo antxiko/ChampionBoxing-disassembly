@@ -6,8 +6,6 @@
 
 Quien gana al ordenador **por la cuenta de diez** ve cruzar la pantalla a un pingüino rojo, que saca un cartel de K.O. (`pinguino`, 0x5094). Por tres caídas o a los puntos no sale.
 
-Se parece al de *Pengo*, otro juego de Sega. Es suposición nuestra.
-
 ## El empate seguro
 
 Con la guardia siempre a la altura de la del rival **no entra ningún golpe**, en ningún nivel. Son ocho asaltos, 80 puntos a 80 y la energía entera. Lo hemos jugado en los cinco.

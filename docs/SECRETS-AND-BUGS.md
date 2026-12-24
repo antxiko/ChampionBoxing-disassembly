@@ -6,8 +6,6 @@
 
 Whoever beats the computer **on the count of ten** sees a red penguin cross the screen and hold up a K.O. sign (`pinguino`, 0x5094). It does not come out for three falls or on points.
 
-It looks like the one in *Pengo*, another Sega game. That is our guess.
-
 ## The sure draw
 
 With your guard always at the height of the rival's **no punch gets through**, at any level. It is eight rounds, 80 points to 80 and full energy. We played it at all five.
